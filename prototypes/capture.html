@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0A0A0A">
+<title>stickerbook — capture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Inter+Tight:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A0A0A;
+    --paper:#FFFFFF;
+    --red:#FF2300;
+    --green:#00C46A;
+    --purple:#8B5CF6;
+    --yellow:#FFD500;
+    --grey:#6B6B70;
+    --line:#E7E7E9;
+    --disp:'Archivo','Arial Black',sans-serif;
+    --body:'Inter Tight','Helvetica Neue',Arial,sans-serif;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--ink); color:var(--ink);
+    font-family:var(--body); font-size:16px; line-height:1.4;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+    touch-action:manipulation;
+    position:fixed; inset:0; width:100%;
+  }
+  button{font-family:var(--body);}
+
+  /* ---------- generic pills ---------- */
+  .pill{
+    font-family:var(--body); font-weight:800; font-size:15px;
+    border:2px solid var(--ink); border-radius:999px;
+    padding:12px 22px; cursor:pointer; text-transform:lowercase;
+    background:#fff; color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .12s, box-shadow .12s, opacity .2s;
+    user-select:none; -webkit-user-select:none;
+  }
+  .pill:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+  .pill.red{background:var(--red); color:#fff;}
+  .pill.ghost{background:rgba(255,255,255,.92); box-shadow:2px 2px 0 var(--ink);}
+  .pill.big{font-size:17px; padding:15px 30px; box-shadow:4px 4px 0 var(--ink);}
+  .pill:disabled{opacity:.4; pointer-events:none;}
+
+  .chip{
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight:800; font-size:13px; text-transform:lowercase;
+    padding:7px 15px; border-radius:999px; border:2px solid var(--ink);
+    background:#fff; white-space:nowrap;
+    box-shadow:0 3px 0 rgba(0,0,0,.55);
+  }
+
+  /* ---------- screens ---------- */
+  .screen{position:absolute; inset:0; display:none;}
+  .screen.on{display:block;}
+
+  /* ---------- interstitial ---------- */
+  #scrPermission{
+    background:var(--paper);
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding:28px; text-align:center;
+  }
+  #scrPermission.on{display:flex;}
+  .perm-card{max-width:340px; display:flex; flex-direction:column; align-items:center;}
+  .brand{
+    font-family:var(--disp); font-weight:900; font-size:26px; letter-spacing:-.04em;
+    margin-bottom:34px;
+  }
+  .brand .dot{color:var(--red);}
+  .perm-cam{
+    width:104px; height:104px; border-radius:32px; background:var(--yellow);
+    border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink);
+    display:grid; place-items:center; margin-bottom:28px; transform:rotate(-4deg);
+  }
+  .perm-cam svg{width:56px; height:56px;}
+  #scrPermission h1{
+    font-family:var(--disp); font-weight:900; font-size:34px; letter-spacing:-.03em;
+    line-height:.95; margin:0 0 12px; text-transform:lowercase;
+  }
+  #scrPermission h1 em{font-style:normal; color:var(--red);}
+  #scrPermission p{margin:0 0 26px; color:#2a2a2e; font-weight:500; font-size:16px;}
+  .perm-note{font-size:12.5px; color:var(--grey); font-weight:600; margin-top:18px;}
+  .perm-alt{
+    margin-top:14px; font-size:14px; font-weight:700; color:var(--grey);
+    background:none; border:none; cursor:pointer; text-decoration:underline;
+    text-underline-offset:3px; text-transform:lowercase;
+  }
+  .inapp-warn{
+    display:none; margin-top:20px; background:var(--yellow); border:2px solid var(--ink);
+    border-radius:14px; padding:10px 14px; font-size:13px; font-weight:700;
+    box-shadow:3px 3px 0 var(--ink); max-width:300px;
+  }
+  .inapp-warn.on{display:block;}
+  .scrawl{
+    font-family:'Caveat',cursive; font-size:21px; font-weight:700;
+    transform:rotate(-3deg); margin-top:22px; color:var(--ink);
+  }
+  .scrawl .arr{color:var(--red);}
+
+  /* ---------- camera stage ---------- */
+  #stage{
+    position:absolute; inset:0; background:#000; overflow:hidden;
+  }
+  #vid, #frozen{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; background:#000;
+  }
+  #frozen{display:none;}
+  #vid.mirror{transform:scaleX(-1);}
+
+  /* corner brackets */
+  .vf-frame{
+    position:absolute; left:18px; right:18px;
+    top:calc(var(--sat) + 84px); bottom:calc(var(--sab) + 150px);
+    pointer-events:none; z-index:4; opacity:.95;
+    transition:opacity .4s;
+  }
+  .vf-frame .c{position:absolute; width:26px; height:26px; border:3.5px solid #fff; border-radius:2px;}
+  .vf-frame .c1{top:0; left:0; border-right:0; border-bottom:0; border-top-left-radius:14px;}
+  .vf-frame .c2{top:0; right:0; border-left:0; border-bottom:0; border-top-right-radius:14px;}
+  .vf-frame .c3{bottom:0; left:0; border-right:0; border-top:0; border-bottom-left-radius:14px;}
+  .vf-frame .c4{bottom:0; right:0; border-left:0; border-top:0; border-bottom-right-radius:14px;}
+
+  /* scanning shimmer */
+  #shimmer{
+    position:absolute; left:0; right:0; height:34%;
+    background:linear-gradient(180deg,
+      transparent 0%,
+      rgba(0,196,106,.0) 20%,
+      rgba(0,196,106,.14) 48%,
+      rgba(255,255,255,.10) 52%,
+      rgba(0,196,106,.0) 80%,
+      transparent 100%);
+    z-index:3; pointer-events:none; top:-40%;
+    animation:sweep 3.6s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%{top:-40%; opacity:0;}
+    12%{opacity:1;}
+    88%{opacity:1;}
+    100%{top:106%; opacity:0;}
+  }
+
+  /* ghost hint outline (live theater) */
+  .ghost-hint{
+    position:absolute; z-index:4; pointer-events:none; opacity:0;
+    transition:opacity .7s ease;
+  }
+  .ghost-hint.show{opacity:.9;}
+  .ghost-hint svg{overflow:visible; display:block;}
+  .ghost-hint rect{
+    fill:none; stroke:var(--green); stroke-width:2.5;
+    stroke-dasharray:7 6;
+    filter:drop-shadow(0 0 5px rgba(0,196,106,.8));
+    animation:dashdrift 2.2s linear infinite;
+  }
+  @keyframes dashdrift{to{stroke-dashoffset:-52;}}
+
+  /* status chips */
+  #chipRow{
+    position:absolute; top:calc(var(--sat) + 22px); left:0; right:0;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    z-index:6; pointer-events:none;
+  }
+  #spotChip{
+    background:#fff; color:var(--ink); transition:background .3s, color .3s;
+  }
+  #spotChip.found{background:var(--green); color:#04210f; border-color:#04210f; box-shadow:0 3px 0 #04210f;}
+  #spotChip .pulse{
+    width:8px; height:8px; border-radius:999px; background:currentColor;
+    animation:blink 1.1s ease-in-out infinite; flex:0 0 auto;
+  }
+  @keyframes blink{50%{opacity:.25;}}
+  #glareChip{
+    background:var(--yellow); color:var(--ink);
+    opacity:0; transform:translateY(-6px); transition:opacity .35s, transform .35s;
+  }
+  #glareChip.on{opacity:1; transform:translateY(0);}
+
+  /* sound toggle */
+  #soundBtn{
+    position:absolute; top:calc(var(--sat) + 16px); right:16px; z-index:40;
+    width:44px; height:44px; border-radius:999px; border:2px solid var(--ink);
+    background:rgba(255,255,255,.94); font-size:19px; cursor:pointer;
+    box-shadow:2px 2px 0 var(--ink);
+    display:grid; place-items:center; padding:0;
+  }
+  #soundBtn:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink);}
+
+  /* shutter */
+  #shutterWrap{
+    position:absolute; bottom:calc(var(--sab) + 34px); left:50%;
+    transform:translateX(-50%); z-index:20;
+    width:86px; height:86px;
+  }
+  #shutterBtn{
+    position:absolute; inset:0; border-radius:999px;
+    background:var(--red); border:3.5px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink), inset 0 0 0 5px rgba(255,255,255,.85);
+    cursor:pointer; padding:0;
+    transition:transform .1s, box-shadow .1s;
+  }
+  #shutterWrap.pressed #shutterBtn{
+    transform:translate(3px,3px) scale(.94);
+    box-shadow:1px 1px 0 var(--ink), inset 0 0 0 5px rgba(255,255,255,.85);
+  }
+  /* invisible native switch for iOS haptic tick — do not remove */
+  .haptic-switch{
+    position:absolute; inset:0; margin:0; opacity:0; z-index:5;
+    width:100%; height:100%; cursor:pointer;
+    -webkit-appearance:none; appearance:none;
+  }
+
+  /* snap flash */
+  #flash{
+    position:absolute; inset:0; background:#fff; z-index:30;
+    opacity:0; pointer-events:none;
+  }
+
+  /* ---------- frozen / selection ---------- */
+  #regionLayer{position:absolute; inset:0; z-index:8;}
+  .region{
+    position:absolute; pointer-events:auto; cursor:pointer;
+  }
+  .region svg{overflow:visible; display:block; width:100%; height:100%;}
+  .region .trace{
+    fill:rgba(0,196,106,.06);
+    stroke:var(--green); stroke-width:3.2;
+    filter:drop-shadow(0 0 7px rgba(0,196,106,.9));
+    stroke-dasharray:100; stroke-dashoffset:100;
+  }
+  .region.traced .trace{
+    animation:traceIn .6s cubic-bezier(.3,.8,.3,1) forwards,
+              tracePulse 2.6s ease-in-out .7s infinite;
+  }
+  @keyframes traceIn{to{stroke-dashoffset:0;}}
+  @keyframes tracePulse{
+    0%,100%{stroke-width:3.2;}
+    50%{stroke-width:4.2;}
+  }
+  .region .badge-n{
+    position:absolute; top:-9px; right:-9px; width:26px; height:26px;
+    background:var(--green); color:#04210f; border:2px solid #04210f;
+    border-radius:999px; display:grid; place-items:center;
+    font-family:var(--disp); font-weight:900; font-size:13px;
+    opacity:0; transform:scale(.4); transition:opacity .25s .35s, transform .3s .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  .region.traced .badge-n{opacity:1; transform:scale(1);}
+  .region.peeled{opacity:.25; transition:opacity .5s;}
+  .region.peeled .trace{animation:none; stroke-dashoffset:0; stroke:rgba(255,255,255,.7); filter:none; fill:rgba(0,0,0,.25); stroke-dasharray:6 6;}
+  .region.peeled .badge-n{opacity:0;}
+
+  #tapHint{
+    position:absolute; left:0; right:0; bottom:calc(var(--sab) + 118px);
+    text-align:center; z-index:9; pointer-events:none;
+    transition:opacity .4s;
+  }
+  #tapHint .chip{background:rgba(255,255,255,.95);}
+
+  /* frozen bottom bar */
+  #frozenBar{
+    position:absolute; left:0; right:0; bottom:calc(var(--sab) + 28px);
+    display:flex; justify-content:center; align-items:center; gap:12px;
+    z-index:20; padding:0 18px;
+    transition:opacity .3s, transform .3s;
+  }
+  #frozenBar.hidden{opacity:0; transform:translateY(16px); pointer-events:none;}
+
+  /* ---------- tray ---------- */
+  #tray{
+    position:absolute; left:50%; bottom:calc(var(--sab) + 22px);
+    transform:translate(-50%, 130%); z-index:22;
+    background:rgba(255,255,255,.96); border:2.5px solid var(--ink);
+    border-radius:999px; padding:9px 14px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .5s cubic-bezier(.2,.9,.25,1.1), opacity .3s;
+  }
+  #tray.up{transform:translate(-50%, 0);}
+  #tray.away{transform:translate(-50%, 160%); opacity:0;}
+  .tray-slot{
+    width:56px; height:56px; border-radius:16px;
+    border:2px dashed #c9c9cf; background:#f5f5f7;
+    display:grid; place-items:center; position:relative; overflow:visible;
+    transition:border-color .3s, background .3s;
+  }
+  .tray-slot.filled{border:2px solid var(--ink); background:#fff;}
+  .tray-slot canvas, .tray-slot img{
+    width:50px; height:50px; object-fit:contain; display:block;
+    transition:filter .6s;
+  }
+  .tray-slot.polished canvas{filter:saturate(1.35) brightness(1.07) contrast(1.04);}
+  .tray-slot .shine{
+    position:absolute; inset:-2px; border-radius:16px; overflow:hidden; pointer-events:none;
+  }
+  .tray-slot .shine::before{
+    content:""; position:absolute; top:-20%; bottom:-20%; width:36%;
+    left:-60%; transform:skewX(-18deg);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent);
+  }
+  .tray-slot.shining .shine::before{animation:shineSweep .8s ease-in-out;}
+  @keyframes shineSweep{to{left:130%;}}
+  .tray-slot .spark{
+    position:absolute; top:-7px; right:-7px; font-size:15px; opacity:0; transform:scale(.4);
+    pointer-events:none;
+  }
+  .tray-slot.polished .spark{animation:sparkPop .9s ease forwards;}
+  @keyframes sparkPop{
+    20%{opacity:1; transform:scale(1.25) rotate(14deg);}
+    60%{opacity:1; transform:scale(1);}
+    100%{opacity:0; transform:scale(.8);}
+  }
+
+  /* floating peel element */
+  .peeler{
+    position:absolute; z-index:26; pointer-events:none;
+    will-change:transform;
+  }
+  .peeler canvas{width:100%; height:100%; display:block;}
+
+  /* ceremony status */
+  #ceremonyChip{
+    position:absolute; top:calc(var(--sat) + 22px); left:50%; transform:translateX(-50%);
+    z-index:24; opacity:0; transition:opacity .3s;
+  }
+  #ceremonyChip.on{opacity:1;}
+
+  /* ---------- triage ---------- */
+  #scrTriage{
+    background:var(--paper);
+    display:none; flex-direction:column;
+    padding:calc(var(--sat) + 18px) 20px calc(var(--sab) + 20px);
+  }
+  #scrTriage.on{display:flex;}
+  .triage-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; padding-right:58px;}
+  .triage-top .brand{margin:0; font-size:21px;}
+  .triage-count{font-weight:800; font-size:13px; color:var(--grey); text-transform:lowercase;}
+  #cardZone{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; touch-action:pan-y;
+  }
+  .tcard{
+    width:min(78vw, 340px); background:#fff;
+    border:2.5px solid var(--ink); border-radius:22px;
+    box-shadow:6px 6px 0 var(--ink);
+    padding:22px 20px 24px; text-align:center;
+    position:absolute; will-change:transform;
+    user-select:none; -webkit-user-select:none;
+  }
+  .tcard .art{
+    border-radius:16px; border:2px solid var(--line);
+    background:radial-gradient(circle at 30% 26%, #ffffff, #f3f3f5 68%);
+    display:grid; place-items:center; padding:16px;
+    margin-bottom:18px; aspect-ratio:1/1;
+  }
+  .tcard .art img{
+    max-width:88%; max-height:88%;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.20));
+    transform:rotate(-2deg);
+    transition:filter .6s;
+  }
+  .tcard.polished .art img{filter:saturate(1.35) brightness(1.07) contrast(1.04) drop-shadow(0 8px 14px rgba(0,0,0,.20));}
+  .tcard .nm{
+    font-family:var(--disp); font-weight:900; font-size:24px; letter-spacing:-.02em;
+    line-height:1; text-transform:lowercase; cursor:pointer;
+    display:inline-block; border-bottom:3px dashed #d8d8dc; padding-bottom:4px;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .tcard .nm-input{
+    font-family:var(--disp); font-weight:900; font-size:24px; letter-spacing:-.02em;
+    text-transform:lowercase; text-align:center; width:100%;
+    border:none; border-bottom:3px solid var(--red); outline:none;
+    background:var(--paper); padding:0 0 4px; color:var(--ink);
+  }
+  .tcard .ai-tag{
+    margin-top:10px; font-size:11.5px; font-weight:700; color:var(--grey);
+    text-transform:lowercase; letter-spacing:.02em;
+  }
+  .tcard .ai-tag b{color:var(--purple);}
+  @keyframes wobbleIn{
+    0%{transform:rotate(-2.5deg) scale(.97);}
+    45%{transform:rotate(1.4deg) scale(1.015);}
+    75%{transform:rotate(-.6deg) scale(1);}
+    100%{transform:rotate(0) scale(1);}
+  }
+  .tcard.settle{animation:wobbleIn .55s cubic-bezier(.3,.9,.35,1) both;}
+
+  .dots{display:flex; justify-content:center; gap:7px; margin:14px 0 16px;}
+  .dots i{
+    width:8px; height:8px; border-radius:999px; background:#d9d9de;
+    transition:background .25s, transform .25s;
+  }
+  .dots i.on{background:var(--ink); transform:scale(1.25);}
+  .triage-nav{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+  }
+  .arrow{
+    width:46px; height:46px; border-radius:999px; border:2px solid var(--ink);
+    background:#fff; cursor:pointer; font-size:18px; font-weight:800;
+    box-shadow:2px 2px 0 var(--ink); display:grid; place-items:center; padding:0;
+  }
+  .arrow:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink);}
+  .arrow:disabled{opacity:.3; pointer-events:none;}
+  #addWrap{position:relative; display:inline-block;}
+  .swipe-hint{
+    text-align:center; font-family:'Caveat',cursive; font-size:19px; font-weight:700;
+    color:var(--grey); transform:rotate(-2deg); margin-bottom:8px;
+  }
+
+  /* ---------- done ---------- */
+  #scrDone{
+    background:var(--paper);
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:28px;
+  }
+  #scrDone.on{display:flex;}
+  #scrDone h1{
+    font-family:var(--disp); font-weight:900; font-size:42px; letter-spacing:-.03em;
+    line-height:.92; margin:18px 0 10px; text-transform:lowercase;
+  }
+  #scrDone h1 em{font-style:normal; color:var(--red);}
+  #scrDone p{margin:0 0 30px; color:#2a2a2e; font-weight:500;}
+  #doneRow{display:flex; gap:6px; margin-bottom:8px;}
+  #doneRow .mini{
+    width:64px; height:64px; border-radius:16px; background:#fff;
+    border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink);
+    display:grid; place-items:center; transform:rotate(var(--rot));
+  }
+  #doneRow .mini img{width:52px; height:52px; object-fit:contain;
+    filter:saturate(1.35) brightness(1.07);}
+
+  /* confetti */
+  .confetti{
+    position:fixed; z-index:99; pointer-events:none;
+    width:8px; height:8px; top:0; left:0;
+  }
+
+  /* denied */
+  #scrDenied{
+    background:var(--paper);
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:28px;
+  }
+  #scrDenied.on{display:flex;}
+  #scrDenied h1{font-family:var(--disp); font-weight:900; font-size:32px;
+    letter-spacing:-.03em; margin:0 0 12px; text-transform:lowercase; line-height:.95;}
+  #scrDenied p{margin:0 0 24px; color:#2a2a2e; font-weight:500; max-width:320px;}
+
+  @media (prefers-reduced-motion:reduce){
+    #shimmer{animation:none; display:none;}
+    .ghost-hint rect{animation:none;}
+    #spotChip .pulse{animation:none;}
+    .region.traced .trace{animation:traceIn .01s forwards;}
+    .tcard.settle{animation:none;}
+    .tray-slot.shining .shine::before{animation:none;}
+    .marquee-track{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== permission interstitial ======== -->
+<div class="screen on" id="scrPermission">
+  <div class="perm-card">
+    <div class="brand">stickerbook<span class="dot">.</span></div>
+    <div class="perm-cam">
+      <svg viewBox="0 0 48 48" fill="none">
+        <rect x="4" y="12" width="40" height="28" rx="7" fill="#fff" stroke="#0A0A0A" stroke-width="2.5"/>
+        <path d="M17 12l3-5h8l3 5" stroke="#0A0A0A" stroke-width="2.5" fill="#fff" stroke-linejoin="round"/>
+        <circle cx="24" cy="26" r="8.5" fill="#FF2300" stroke="#0A0A0A" stroke-width="2.5"/>
+        <circle cx="21" cy="23" r="2" fill="#fff"/>
+      </svg>
+    </div>
+    <h1>point at your <em>stickers.</em></h1>
+    <p>we open the camera, spot the stickers, and peel them straight off the photo. nothing is uploaded in this prototype.</p>
+    <button class="pill red big" id="btnOpenCam">open the camera</button>
+    <button class="perm-alt" id="btnUploadInstead">or upload a photo instead</button>
+    <div class="inapp-warn" id="inappWarn">
+      heads up — this in-app browser blocks the camera. tap <b>•••</b> → <b>open in safari</b>, or use the upload path.
+    </div>
+    <div class="scrawl">takes ~8 seconds! <span class="arr">↑</span></div>
+    <div class="perm-note">ios will ask once — say yes and you're in.</div>
+  </div>
+</div>
+
+<!-- ======== denied fallback ======== -->
+<div class="screen" id="scrDenied">
+  <h1>no camera, no problem<span style="color:var(--red)">.</span></h1>
+  <p>the camera didn't open (blocked, denied, or not there). the whole ceremony works on an uploaded photo too.</p>
+  <button class="pill red big" id="btnUploadFallback">pick a photo</button>
+</div>
+
+<!-- ======== camera / frozen stage ======== -->
+<div class="screen" id="scrStage">
+  <div id="stage">
+    <video id="vid" playsinline muted autoplay></video>
+    <canvas id="frozen"></canvas>
+    <div id="shimmer"></div>
+    <div class="vf-frame" id="vfFrame">
+      <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span>
+    </div>
+    <div class="ghost-hint" id="ghost1"><svg><rect rx="18"/></svg></div>
+    <div class="ghost-hint" id="ghost2"><svg><rect rx="18"/></svg></div>
+
+    <div id="chipRow">
+      <div class="chip" id="spotChip"><span class="pulse"></span><span id="spotTxt">looking for stickers…</span></div>
+      <div class="chip" id="glareChip">tilt to kill glare ☀️</div>
+    </div>
+
+    <div id="ceremonyChip" class="chip">peeling… <b id="ceremonyN"></b></div>
+
+    <div id="regionLayer"></div>
+
+    <div id="tapHint" style="opacity:0">
+      <span class="chip">tap each sticker to outline it</span>
+    </div>
+
+    <div id="shutterWrap">
+      <button id="shutterBtn" aria-label="take photo"></button>
+      <input type="checkbox" switch class="haptic-switch" id="shutterHaptic" aria-hidden="true" tabindex="-1">
+    </div>
+
+    <div id="frozenBar" class="hidden">
+      <button class="pill ghost" id="btnRetake">retake</button>
+      <button class="pill red" id="btnPeel" disabled>peel 0 stickers</button>
+    </div>
+
+    <div id="tray"></div>
+    <div id="flash"></div>
+  </div>
+</div>
+
+<!-- ======== triage ======== -->
+<div class="screen" id="scrTriage">
+  <div class="triage-top">
+    <div class="brand">stickerbook<span class="dot">.</span></div>
+    <div class="triage-count" id="triageCount"></div>
+  </div>
+  <div id="cardZone"></div>
+  <div class="swipe-hint" id="swipeHint">swipe to check each one · tap the name to fix it</div>
+  <div class="dots" id="dots"></div>
+  <div class="triage-nav">
+    <button class="arrow" id="btnPrev" aria-label="previous">←</button>
+    <span id="addWrap">
+      <button class="pill red big" id="btnAdd">add to library</button>
+      <input type="checkbox" switch class="haptic-switch" id="addHaptic" aria-hidden="true" tabindex="-1">
+    </span>
+    <button class="arrow" id="btnNext" aria-label="next">→</button>
+  </div>
+</div>
+
+<!-- ======== done ======== -->
+<div class="screen" id="scrDone">
+  <div id="doneRow"></div>
+  <h1>in your book<em>.</em></h1>
+  <p id="doneSub">3 fresh peels, safe and sound.</p>
+  <button class="pill red big" id="btnAgain">scan another</button>
+</div>
+
+<button id="soundBtn" aria-label="toggle sound" title="sound">🔊</button>
+<input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none">
+
+<script>
+'use strict';
+/* =====================================================================
+   stickerbook capture prototype — choreography per docs/prescriptive/
+   ux-principles.md. AI pipeline is SIMULATED (fake spotting, fake
+   names, fake polish); the choreography + camera + selection are real.
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dur = ms => RM ? Math.min(ms, 60) : ms;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// await an animation but never hang the state machine (bg tabs, throttled rAF)
+const animDone = (anim, ms) => Promise.race([anim.finished.catch(()=>{}), wait(ms+150)]);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rand = (a,b) => a + Math.random()*(b-a);
+
+/* ---------------- state machine ---------------- */
+const Phase = { PERM:'perm', LIVE:'live', FROZEN:'frozen', CEREMONY:'ceremony', TRIAGE:'triage', DONE:'done', DENIED:'denied' };
+const S = {
+  phase: Phase.PERM,
+  stream: null,
+  usingUpload: false,
+  cap: null,          // full-res capture canvas
+  regions: [],        // {cx,cy,r,rot,el,peeled}
+  stickers: [],       // {canvas,url,name,polished,slot}
+  // sound is opt-in: OFF until the user flips the toggle (preference persisted)
+  sound: (()=>{ try{ return localStorage.getItem('sb-sound') === 'on'; }catch(e){ return false; } })(),
+  triageIdx: 0,
+  timers: new Set(),
+};
+function later(fn, ms){ const t = setTimeout(()=>{ S.timers.delete(t); fn(); }, ms); S.timers.add(t); return t; }
+function clearTimers(){ S.timers.forEach(clearTimeout); S.timers.clear(); }
+
+const screens = { perm:$('scrPermission'), denied:$('scrDenied'), stage:$('scrStage'), triage:$('scrTriage'), done:$('scrDone') };
+function showScreen(name){ Object.values(screens).forEach(s=>s.classList.remove('on')); screens[name].classList.add('on'); }
+
+/* ---------------- audio (all synthesized) ---------------- */
+let AC = null;
+function ac(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
+document.addEventListener('pointerdown', ()=>{ try{ac();}catch(e){} }, {once:true, capture:true});
+
+function env(g, t, peak, decay){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+decay); }
+function sndTick(){ // short bright click — tray landing
+  if(!S.sound) return; try{
+    const c=ac(), t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='square'; o.frequency.setValueAtTime(2100,t); o.frequency.exponentialRampToValueAtTime(760,t+0.035);
+    env(g,t,0.22,0.055); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.07);
+    const n=c.createBufferSource(), nb=c.createBuffer(1,c.sampleRate*0.03,c.sampleRate), d=nb.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=4200; bp.Q.value=1.4;
+    const ng=c.createGain(); env(ng,t,0.12,0.03);
+    n.buffer=nb; n.connect(bp).connect(ng).connect(c.destination); n.start(t);
+  }catch(e){}
+}
+function sndShutter(){
+  if(!S.sound) return; try{
+    const c=ac(), t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(70,t+0.09);
+    env(g,t,0.3,0.11); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.13);
+    const o2=c.createOscillator(), g2=c.createGain();
+    o2.type='square'; o2.frequency.setValueAtTime(3000,t); env(g2,t,0.1,0.02);
+    o2.connect(g2).connect(c.destination); o2.start(t); o2.stop(t+0.03);
+  }catch(e){}
+}
+function sndPeelStart(){
+  if(!S.sound) return; try{
+    const c=ac(), t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(500,t); o.frequency.exponentialRampToValueAtTime(1250,t+0.16);
+    env(g,t,0.08,0.18); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.2);
+  }catch(e){}
+}
+function sndPolish(){
+  if(!S.sound) return; try{
+    const c=ac(), t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(1568,t);
+    env(g,t,0.09,0.22); o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.25);
+  }catch(e){}
+}
+function sndSuccess(){
+  if(!S.sound) return; try{
+    const c=ac(), t=c.currentTime;
+    [523.25, 659.25, 783.99].forEach((f,i)=>{
+      const o=c.createOscillator(), g=c.createGain(), tt=t+i*0.085;
+      o.type='triangle'; o.frequency.setValueAtTime(f,tt);
+      env(g,tt,0.14,0.3); o.connect(g).connect(c.destination); o.start(tt); o.stop(tt+0.33);
+    });
+  }catch(e){}
+}
+
+$('soundBtn').addEventListener('click', ()=>{
+  S.sound = !S.sound;
+  try{ localStorage.setItem('sb-sound', S.sound ? 'on' : 'off'); }catch(e){}
+  $('soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  if(S.sound) sndTick();
+});
+$('soundBtn').textContent = S.sound ? '🔊' : '🔇';
+
+/* ---------------- boot / permission ---------------- */
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Twitter|TikTok|musical_ly|Line\//i.test(navigator.userAgent);
+if(IN_APP) $('inappWarn').classList.add('on');
+
+$('btnOpenCam').addEventListener('click', startCamera);
+$('btnUploadInstead').addEventListener('click', ()=> $('fileInput').click());
+$('btnUploadFallback').addEventListener('click', ()=> $('fileInput').click());
+
+async function startCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ enterDenied(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} }, audio:false
+    });
+    S.stream = stream;
+    const vid = $('vid');
+    vid.srcObject = stream;
+    // mirror only for front cameras (desktop webcams)
+    const track = stream.getVideoTracks()[0];
+    const st = track.getSettings ? track.getSettings() : {};
+    vid.classList.toggle('mirror', st.facingMode !== 'environment' && !/environment/i.test(st.facingMode||''));
+    await vid.play().catch(()=>{});
+    enterLive();
+  }catch(err){
+    console.warn('getUserMedia failed:', err && err.name);
+    enterDenied();
+  }
+}
+function enterDenied(){
+  S.phase = Phase.DENIED;
+  showScreen('denied');
+}
+
+/* ---------------- file upload path ---------------- */
+$('fileInput').addEventListener('change', async e=>{
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  let bmp = null;
+  try{ bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }catch(_){ }
+  if(!bmp){
+    bmp = await new Promise((res, rej)=>{
+      const img = new Image();
+      img.onload = ()=>res(img); img.onerror = rej;
+      img.src = URL.createObjectURL(file);
+    }).catch(()=>null);
+  }
+  if(!bmp) return;
+  S.usingUpload = true;
+  freezeFromSource(bmp, bmp.width, bmp.height);
+});
+
+/* ---------------- live viewfinder theater ---------------- */
+let liveLoop = null, spotTimer = null, ghostTimer = null;
+const glareCanvas = document.createElement('canvas');
+glareCanvas.width = 64; glareCanvas.height = 48;
+let glareOnUntil = 0;
+
+function enterLive(){
+  clearTimers();
+  S.phase = Phase.LIVE;
+  S.regions = []; S.stickers = []; S.triageIdx = 0;
+  $('regionLayer').innerHTML = '';
+  $('tray').innerHTML = ''; $('tray').classList.remove('up','away');
+  $('frozen').style.display = 'none';
+  $('vid').style.display = '';
+  $('shimmer').style.display = RM ? 'none' : '';
+  $('vfFrame').style.opacity = '.95';
+  $('chipRow').style.display = '';
+  $('shutterWrap').style.display = '';
+  $('frozenBar').classList.add('hidden');
+  $('tapHint').style.opacity = '0';
+  $('ceremonyChip').classList.remove('on');
+  $('spotChip').classList.remove('found');
+  $('spotTxt').textContent = 'looking for stickers…';
+  showScreen('stage');
+
+  // fake spotting: after ~2s, cycle a 1–3 sticker count
+  clearInterval(spotTimer);
+  later(()=>{
+    if(S.phase !== Phase.LIVE) return;
+    let n = 1 + Math.floor(Math.random()*3);
+    const bump = ()=>{
+      if(S.phase !== Phase.LIVE) return;
+      $('spotChip').classList.add('found');
+      $('spotTxt').textContent = n + (n===1 ? ' sticker spotted' : ' stickers spotted');
+      const step = Math.random()<.5 ? 1 : -1;
+      n = clamp(n+step, 1, 3);
+    };
+    bump();
+    spotTimer = setInterval(bump, 2200);
+  }, 2000);
+
+  // ghost hint outlines drifting around (pure theater)
+  if(!RM){
+    const ghosts = [$('ghost1'), $('ghost2')];
+    const place = g=>{
+      const st = $('stage');
+      const w = rand(70,130), h = rand(60,120);
+      const x = rand(st.clientWidth*.12, st.clientWidth*.7);
+      const y = rand(st.clientHeight*.2, st.clientHeight*.55);
+      g.style.left = x+'px'; g.style.top = y+'px'; g.style.width = w+'px'; g.style.height = h+'px';
+      const svg = g.querySelector('svg'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.style.width = w+'px'; svg.style.height = h+'px';
+      const r = g.querySelector('rect');
+      r.setAttribute('x',2); r.setAttribute('y',2); r.setAttribute('width',w-4); r.setAttribute('height',h-4);
+    };
+    clearInterval(ghostTimer);
+    ghostTimer = setInterval(()=>{
+      if(S.phase !== Phase.LIVE) return;
+      ghosts.forEach(g=>{
+        if(Math.random()<.6){ place(g); g.classList.add('show'); later(()=>g.classList.remove('show'), rand(1200,2100)); }
+      });
+    }, 2800);
+  }
+
+  // glare heuristic loop
+  cancelAnimationFrame(liveLoop);
+  let last = 0;
+  const step = (ts)=>{
+    if(S.phase !== Phase.LIVE) return;
+    liveLoop = requestAnimationFrame(step);
+    if(ts - last < 600) return;
+    last = ts;
+    const v = $('vid');
+    if(!v.videoWidth) return;
+    try{
+      const g = glareCanvas.getContext('2d', {willReadFrequently:true});
+      g.drawImage(v, 0, 0, glareCanvas.width, glareCanvas.height);
+      const d = g.getImageData(0,0,glareCanvas.width,glareCanvas.height).data;
+      let hot = 0, n = d.length/4;
+      for(let i=0;i<d.length;i+=4){ if(d[i]>243 && d[i+1]>243 && d[i+2]>240) hot++; }
+      const ratio = hot/n, now = performance.now();
+      if(ratio > 0.045) glareOnUntil = now + 2600;
+      $('glareChip').classList.toggle('on', now < glareOnUntil);
+    }catch(e){ /* canvas tainted or busy — theater only */ }
+  };
+  liveLoop = requestAnimationFrame(step);
+}
+
+/* ---------------- shutter ---------------- */
+const shutterWrap = $('shutterWrap');
+let shutterArmed = true;
+shutterWrap.addEventListener('pointerdown', ()=>{
+  shutterWrap.classList.add('pressed');
+  if(S.phase !== Phase.LIVE || !shutterArmed) return;
+  shutterArmed = false;
+  snap();
+  later(()=>{ shutterArmed = true; }, 800);
+});
+shutterWrap.addEventListener('pointerup',   ()=> shutterWrap.classList.remove('pressed'));
+shutterWrap.addEventListener('pointercancel',()=> shutterWrap.classList.remove('pressed'));
+$('shutterBtn').addEventListener('keydown', e=>{
+  if((e.key===' '||e.key==='Enter') && S.phase===Phase.LIVE) snap();
+});
+
+function snap(){
+  const v = $('vid');
+  if(!v.videoWidth){ return; }
+  sndShutter();
+  const MAX = 2200;
+  let w = v.videoWidth, h = v.videoHeight;
+  const sc = Math.min(1, MAX/Math.max(w,h));
+  w = Math.round(w*sc); h = Math.round(h*sc);
+  const cap = document.createElement('canvas');
+  cap.width = w; cap.height = h;
+  const g = cap.getContext('2d');
+  if(v.classList.contains('mirror')){ g.translate(w,0); g.scale(-1,1); }
+  g.drawImage(v, 0, 0, w, h);
+  freezeFromSource(cap, w, h);
+}
+
+/* freeze frame from any drawable source (video snap or upload) */
+function freezeFromSource(src, sw, sh){
+  clearTimers();
+  const MAX = 2200;
+  const sc = Math.min(1, MAX/Math.max(sw,sh));
+  const cap = document.createElement('canvas');
+  cap.width = Math.round(sw*sc); cap.height = Math.round(sh*sc);
+  cap.getContext('2d').drawImage(src, 0, 0, cap.width, cap.height);
+  S.cap = cap;
+
+  showScreen('stage');
+  const fz = $('frozen');
+  fz.width = cap.width; fz.height = cap.height;
+  fz.getContext('2d').drawImage(cap, 0, 0);
+  fz.style.display = 'block';
+
+  // flash + settle (continuous: video is still under the flash)
+  const flash = $('flash');
+  flash.animate([{opacity:.9},{opacity:0}], {duration:dur(300), easing:'ease-out'});
+  if(!RM) fz.animate([{transform:'scale(1.03)'},{transform:'scale(1)'}], {duration:380, easing:'cubic-bezier(.2,.9,.3,1.1)'});
+
+  enterFrozen();
+}
+
+function enterFrozen(){
+  S.phase = Phase.FROZEN;
+  S.regions = [];
+  clearInterval(spotTimer); clearInterval(ghostTimer);
+  cancelAnimationFrame(liveLoop);
+  $('shimmer').style.display = 'none';
+  $('vfFrame').style.opacity = '0';
+  $('chipRow').style.display = 'none';
+  $('glareChip').classList.remove('on');
+  ['ghost1','ghost2'].forEach(id=>$(id).classList.remove('show'));
+  $('shutterWrap').style.display = 'none';
+  $('vid').style.display = 'none';
+  $('regionLayer').innerHTML = '';
+  $('frozenBar').classList.remove('hidden');
+  updatePeelBtn();
+
+  // auto-detect proposals (best-effort heuristic), then show tap hint
+  later(()=>{
+    if(S.phase !== Phase.FROZEN) return;
+    const found = detectRegions(S.cap);
+    found.forEach((r,i)=> later(()=> addRegion(r.cx, r.cy, true), i*260));
+    later(()=>{ if(S.phase===Phase.FROZEN) $('tapHint').style.opacity = '1'; }, found.length*260 + 300);
+  }, 250);
+}
+
+/* ---------------- coordinate mapping (object-fit: cover) ---------------- */
+function mapping(){
+  const st = $('stage');
+  const cw = st.clientWidth, ch = st.clientHeight;
+  const iw = S.cap.width, ih = S.cap.height;
+  const s = Math.max(cw/iw, ch/ih);
+  return { s, ox:(cw - iw*s)/2, oy:(ch - ih*s)/2, cw, ch, iw, ih };
+}
+const img2scr = (x,y)=>{ const m = mapping(); return {x:x*m.s+m.ox, y:y*m.s+m.oy, s:m.s}; };
+const scr2img = (x,y)=>{ const m = mapping(); return {x:(x-m.ox)/m.s, y:(y-m.oy)/m.s}; };
+
+/* ---------------- auto-detect (edge-density heuristic, best effort) ---------------- */
+function detectRegions(cap){
+  try{
+    const W = 96, H = Math.max(16, Math.round(W*cap.height/cap.width));
+    const c = document.createElement('canvas'); c.width=W; c.height=H;
+    const g = c.getContext('2d', {willReadFrequently:true});
+    g.drawImage(cap, 0, 0, W, H);
+    const d = g.getImageData(0,0,W,H).data;
+    const lum = new Float32Array(W*H);
+    for(let i=0;i<W*H;i++) lum[i] = d[i*4]*.299 + d[i*4+1]*.587 + d[i*4+2]*.114;
+    const CS = 8, gw = Math.floor(W/CS), gh = Math.floor(H/CS);
+    const score = new Float32Array(gw*gh);
+    for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
+      const i = y*W+x;
+      const e = Math.abs(lum[i+1]-lum[i-1]) + Math.abs(lum[i+W]-lum[i-W]);
+      const cx = Math.min(gw-1, Math.floor(x/CS)), cy = Math.min(gh-1, Math.floor(y/CS));
+      score[cy*gw+cx] += e;
+    }
+    let mean = 0; for(let i=0;i<score.length;i++) mean += score[i]; mean /= score.length;
+    const cells = [];
+    for(let cy=1;cy<gh-1;cy++) for(let cx=1;cx<gw-1;cx++) cells.push({cx,cy,v:score[cy*gw+cx]});
+    cells.sort((a,b)=>b.v-a.v);
+    const picks = [];
+    for(const cell of cells){
+      if(picks.length >= 3) break;
+      if(cell.v < mean*2.2) break;
+      if(picks.some(p=>Math.hypot(p.cx-cell.cx, p.cy-cell.cy) < 3.2)) continue;
+      picks.push(cell);
+    }
+    // refine each pick to the weighted centroid of nearby edge energy
+    // (peak cells sit on a sticker's border; the centroid lands near its middle)
+    const sx = cap.width/W, sy = cap.height/H;
+    return picks.map(p=>{
+      let wsum=0, xs=0, ys=0;
+      for(let cy=Math.max(0,p.cy-3); cy<=Math.min(gh-1,p.cy+3); cy++)
+        for(let cx=Math.max(0,p.cx-3); cx<=Math.min(gw-1,p.cx+3); cx++){
+          const v = score[cy*gw+cx];
+          if(v < mean) continue;
+          wsum += v; xs += (cx+.5)*v; ys += (cy+.5)*v;
+        }
+      const fx = wsum ? xs/wsum : p.cx+.5, fy = wsum ? ys/wsum : p.cy+.5;
+      return { cx:fx*CS*sx, cy:fy*CS*sy };
+    });
+  }catch(e){ console.warn('detect failed (theater only):', e); return []; }
+}
+
+/* ---------------- regions (tap to add, tap region to remove) ---------------- */
+function regionRadius(){ return Math.min(S.cap.width, S.cap.height) * 0.155; }
+
+$('stage').addEventListener('pointerdown', e=>{
+  if(S.phase !== Phase.FROZEN) return;
+  if(e.target.closest('#frozenBar') || e.target.closest('#soundBtn') || e.target.closest('.region')) return;
+  const rect = $('stage').getBoundingClientRect();
+  const p = scr2img(e.clientX - rect.left, e.clientY - rect.top);
+  if(p.x < 0 || p.y < 0 || p.x > S.cap.width || p.y > S.cap.height) return;
+  addRegion(p.x, p.y, false);
+});
+
+function addRegion(cx, cy, auto){
+  if(S.regions.filter(r=>!r.removed).length >= 6) return;
+  const r = regionRadius();
+  cx = clamp(cx, r*.7, S.cap.width - r*.7);
+  cy = clamp(cy, r*.7, S.cap.height - r*.7);
+  // merge-avoid: too close to an existing region? ignore
+  if(S.regions.some(o=>!o.removed && Math.hypot(o.cx-cx, o.cy-cy) < r*1.1)) return;
+
+  const region = { cx, cy, r, rot: rand(-5,5), removed:false, peeled:false };
+  const el = document.createElement('div');
+  el.className = 'region';
+  const p = img2scr(cx - r, cy - r);
+  const size = r*2*p.s;
+  el.style.left = p.x+'px'; el.style.top = p.y+'px';
+  el.style.width = size+'px'; el.style.height = size+'px';
+  el.style.transform = `rotate(${region.rot}deg)`;
+  const rr = 26; // %-ish rounding
+  el.innerHTML = `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect class="trace" x="4" y="4" width="92" height="92" rx="${rr}" pathLength="100"/>
+    </svg>
+    <span class="badge-n"></span>`;
+  region.el = el;
+  $('regionLayer').appendChild(el);
+  void el.offsetWidth; // force style flush so the trace animation runs
+  el.classList.add('traced');
+  el.addEventListener('pointerdown', ev=>{
+    ev.stopPropagation();
+    if(S.phase !== Phase.FROZEN) return;
+    region.removed = true;
+    const a = el.animate([{opacity:1, transform:`rotate(${region.rot}deg) scale(1)`},{opacity:0, transform:`rotate(${region.rot}deg) scale(.85)`}],
+      {duration:dur(200), easing:'ease-in'});
+    animDone(a, dur(200)).then(()=> el.remove());
+    renumber(); updatePeelBtn();
+  });
+  S.regions.push(region);
+  if(!auto) sndPeelStart();
+  renumber(); updatePeelBtn();
+  $('tapHint').style.opacity = '0';
+}
+function activeRegions(){ return S.regions.filter(r=>!r.removed); }
+function renumber(){ activeRegions().forEach((r,i)=> r.el.querySelector('.badge-n').textContent = i+1); }
+function updatePeelBtn(){
+  const n = activeRegions().length;
+  $('btnPeel').disabled = n===0;
+  $('btnPeel').textContent = n===0 ? 'tap a sticker first' : `peel ${n} sticker${n===1?'':'s'}`;
+}
+
+$('btnRetake').addEventListener('click', ()=>{
+  if(S.phase !== Phase.FROZEN) return;
+  if(S.stream && !S.usingUpload) enterLive();
+  else if(S.stream){ S.usingUpload = false; enterLive(); }
+  else $('fileInput').click();
+});
+
+/* ---------------- sticker cropping (feathered die-cut) ---------------- */
+function roundRectPath(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x+r, y);
+  g.arcTo(x+w, y, x+w, y+h, r);
+  g.arcTo(x+w, y+h, x, y+h, r);
+  g.arcTo(x, y+h, x, y, r);
+  g.arcTo(x, y, x+w, y, r);
+  g.closePath();
+}
+function cropSticker(region){
+  const size = Math.round(region.r*2);
+  const out = document.createElement('canvas');
+  out.width = out.height = size;
+  const g = out.getContext('2d');
+
+  // soft-edged rounded mask
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = size;
+  const mg = mask.getContext('2d');
+  const inset = size*0.055, rad = size*0.24;
+  mg.filter = `blur(${Math.max(2, size*0.012)}px)`;
+  mg.fillStyle = '#fff';
+  roundRectPath(mg, inset, inset, size-inset*2, size-inset*2, rad);
+  mg.fill();
+
+  g.drawImage(S.cap, region.cx-region.r, region.cy-region.r, size, size, 0, 0, size, size);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(mask, 0, 0);
+
+  // white die-cut halo behind
+  g.globalCompositeOperation = 'destination-over';
+  const grow = size*0.028;
+  g.drawImage(mask, -grow, -grow, size+grow*2, size+grow*2);
+  g.globalCompositeOperation = 'source-over';
+  return out;
+}
+
+/* ---------------- THE CEREMONY ---------------- */
+const FAKE_NAMES = [
+  'vercel triangle', 'shipping crab', 'conf mystery blob', 'octocat classic',
+  'rust ferris', 'terminal ghost', 'ramen at 2am', 'deploy friday frog',
+  'holo lambda', 'kube wheel', 'gremlin of prod', 'sticker of theseus'
+];
+function pickNames(n){
+  const pool = FAKE_NAMES.slice();
+  const out = [];
+  for(let i=0;i<n;i++) out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0] || ('mystery peel '+(i+1)));
+  return out;
+}
+
+$('btnPeel').addEventListener('click', ()=>{
+  if(S.phase !== Phase.FROZEN || activeRegions().length===0) return;
+  runCeremony();
+});
+
+async function runCeremony(){
+  S.phase = Phase.CEREMONY;
+  const regions = activeRegions();
+  const names = pickNames(regions.length);
+  $('frozenBar').classList.add('hidden');
+  $('tapHint').style.opacity = '0';
+
+  // build tray slots
+  const tray = $('tray');
+  tray.innerHTML = '';
+  regions.forEach(()=>{
+    const slot = document.createElement('div');
+    slot.className = 'tray-slot';
+    slot.innerHTML = '<div class="shine"></div><span class="spark">✨</span>';
+    tray.appendChild(slot);
+  });
+  void tray.offsetWidth;
+  tray.classList.add('up');
+  $('ceremonyChip').classList.add('on');
+  await wait(dur(480));
+
+  for(let i=0;i<regions.length;i++){
+    $('ceremonyN').textContent = `${i+1} / ${regions.length}`;
+    await peelOne(regions[i], names[i], tray.children[i], i);
+    await wait(dur(240));
+  }
+
+  $('ceremonyChip').classList.remove('on');
+  await wait(dur(500));
+  enterTriage();
+}
+
+function peelOne(region, name, slot, idx){
+  return new Promise(async resolve=>{
+    const crop = cropSticker(region);
+    const url = crop.toDataURL('image/png');
+    const sticker = { canvas:crop, url, name, polished:false, slot };
+    S.stickers.push(sticker);
+
+    // floating peel element positioned exactly over the region
+    const stageR = $('stage').getBoundingClientRect();
+    const p = img2scr(region.cx - region.r, region.cy - region.r);
+    const size = region.r*2*p.s;
+    const fl = document.createElement('div');
+    fl.className = 'peeler';
+    fl.style.left = (p.x)+'px'; fl.style.top = (p.y)+'px';
+    fl.style.width = size+'px'; fl.style.height = size+'px';
+    fl.appendChild(crop);
+    crop.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,.25))';
+    $('stage').appendChild(fl);
+
+    sndPeelStart();
+    region.peeled = true;
+    region.el.classList.remove('traced');
+    region.el.classList.add('peeled');
+
+    // phase A: peel up (curl) — shadow grows, slight lift + rotate
+    const peelA = fl.animate([
+      { transform:'translate(0,0) rotate(0deg) scale(1)' },
+      { transform:`translate(0,-${size*0.10}px) rotate(-7deg) scale(1.07)` }
+    ], { duration:dur(340), easing:'cubic-bezier(.3,.9,.4,1.15)', fill:'forwards' });
+    crop.animate([
+      { filter:'drop-shadow(0 2px 4px rgba(0,0,0,.25))' },
+      { filter:'drop-shadow(0 16px 26px rgba(0,0,0,.4))' }
+    ], { duration:dur(340), easing:'ease-out', fill:'forwards' });
+    await animDone(peelA, dur(340));
+
+    // phase B: fly to tray slot
+    const slotR = slot.getBoundingClientRect();
+    const flR = fl.getBoundingClientRect();
+    const targetSize = 50;
+    const dx = (slotR.left + slotR.width/2) - (flR.left + flR.width/2);
+    const dy = (slotR.top + slotR.height/2) - (flR.top + flR.height/2);
+    const sc = targetSize/size;
+    const fly = fl.animate([
+      { transform:`translate(0,-${size*0.10}px) rotate(-7deg) scale(1.07)` },
+      { transform:`translate(${dx*0.5}px, ${dy*0.55 - size*0.18}px) rotate(6deg) scale(${(1+sc)/2})`, offset:.55 },
+      { transform:`translate(${dx}px, ${dy}px) rotate(0deg) scale(${sc})` }
+    ], { duration:dur(620), easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards' });
+    await animDone(fly, dur(620));
+
+    // land: put canvas in slot, pop, tick
+    fl.remove();
+    crop.style.filter = '';
+    slot.classList.add('filled');
+    slot.appendChild(crop);
+    sndTick();
+    if(!RM) slot.animate([
+      { transform:'scale(1.25)' }, { transform:'scale(.94)', offset:.55 }, { transform:'scale(1)' }
+    ], { duration:300, easing:'cubic-bezier(.3,.9,.4,1.2)' });
+
+    // fake async polish (simulated Gemini deglare/vibrancy) — never blocks
+    later(()=> polishSticker(sticker), rand(1500, 3000));
+    resolve();
+  });
+}
+
+function polishSticker(sticker){
+  if(sticker.polished) return;
+  sticker.polished = true;
+  const slot = sticker.slot;
+  if(slot && slot.isConnected){
+    slot.classList.add('shining');
+    later(()=>{ slot.classList.add('polished'); sndPolish(); }, dur(380));
+    later(()=> slot.classList.remove('shining'), 900);
+  } else {
+    sndPolish();
+  }
+  // if triage card for this sticker is showing, polish it live
+  const card = document.querySelector('.tcard');
+  if(card && S.phase===Phase.TRIAGE && S.stickers[S.triageIdx]===sticker) card.classList.add('polished');
+}
+
+/* ---------------- triage ---------------- */
+function enterTriage(){
+  S.phase = Phase.TRIAGE;
+  S.triageIdx = 0;
+  $('tray').classList.add('away');
+
+  showScreen('triage');
+  $('triageCount').textContent = `${S.stickers.length} fresh peel${S.stickers.length===1?'':'s'}`;
+  $('btnAdd').textContent = S.stickers.length===1 ? 'add to library' : `add ${S.stickers.length} to library`;
+  const dots = $('dots');
+  dots.innerHTML = '';
+  S.stickers.forEach(()=> dots.appendChild(document.createElement('i')));
+  renderCard(0, 0);
+  updateTriageNav();
+}
+
+function cardTemplate(sticker, idx){
+  const card = document.createElement('div');
+  card.className = 'tcard' + (sticker.polished ? ' polished' : '');
+  card.innerHTML = `
+    <div class="art"><img draggable="false" alt=""></div>
+    <span class="nm" role="button" tabindex="0"></span>
+    <div class="ai-tag"><b>ai guess</b> · tap the name if it's wrong</div>`;
+  card.querySelector('img').src = sticker.url;
+  card.querySelector('.nm').textContent = sticker.name;
+  card.querySelector('.nm').addEventListener('click', ()=> editName(card, sticker));
+  card.querySelector('.nm').addEventListener('keydown', e=>{ if(e.key==='Enter') editName(card, sticker); });
+  attachSwipe(card);
+  return card;
+}
+
+function renderCard(idx, dir){ // dir: -1 from left, 1 from right, 0 initial
+  const zone = $('cardZone');
+  zone.innerHTML = '';
+  const card = cardTemplate(S.stickers[idx], idx);
+  zone.appendChild(card);
+  if(dir === 0){
+    card.classList.add('settle');
+  } else if(!RM){
+    card.animate([
+      { transform:`translateX(${dir*80}px) rotate(${dir*4}deg)`, opacity:0 },
+      { transform:'translateX(0) rotate(0)', opacity:1 }
+    ], { duration:280, easing:'cubic-bezier(.25,.9,.3,1.1)' });
+  }
+  $('dots').querySelectorAll('i').forEach((d,i)=> d.classList.toggle('on', i===idx));
+}
+
+function updateTriageNav(){
+  $('btnPrev').disabled = S.triageIdx===0;
+  $('btnNext').disabled = S.triageIdx===S.stickers.length-1;
+}
+function goCard(delta){
+  const next = clamp(S.triageIdx+delta, 0, S.stickers.length-1);
+  if(next === S.triageIdx) return;
+  const dir = delta>0 ? 1 : -1;
+  const zone = $('cardZone');
+  const old = zone.querySelector('.tcard');
+  S.triageIdx = next;
+  if(old && !RM){
+    old.style.pointerEvents='none';
+    const a = old.animate([
+      { transform:getComputedStyle(old).transform==='none'?'translateX(0)':getComputedStyle(old).transform, opacity:1 },
+      { transform:`translateX(${-dir*140}px) rotate(${-dir*5}deg)`, opacity:0 }
+    ], { duration:200, easing:'ease-in' });
+    animDone(a, 200).then(()=> renderCard(next, dir));
+  } else {
+    renderCard(next, dir);
+  }
+  sndTick();
+  updateTriageNav();
+}
+$('btnPrev').addEventListener('click', ()=>goCard(-1));
+$('btnNext').addEventListener('click', ()=>goCard(1));
+document.addEventListener('keydown', e=>{
+  if(S.phase !== Phase.TRIAGE) return;
+  if(e.key==='ArrowLeft') goCard(-1);
+  if(e.key==='ArrowRight') goCard(1);
+});
+
+function attachSwipe(card){
+  let x0=null, dx=0, dragging=false;
+  card.addEventListener('pointerdown', e=>{
+    if(e.target.closest('.nm') || e.target.closest('.nm-input')) return;
+    x0 = e.clientX; dx = 0; dragging = true;
+    card.setPointerCapture(e.pointerId);
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    dx = e.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx*0.04}deg)`;
+  });
+  const end = ()=>{
+    if(!dragging) return;
+    dragging = false;
+    const canGo = (dx<0 && S.triageIdx<S.stickers.length-1) || (dx>0 && S.triageIdx>0);
+    if(Math.abs(dx) > 60 && canGo){
+      goCard(dx<0 ? 1 : -1);
+    } else {
+      card.style.transition = 'transform .28s cubic-bezier(.25,.9,.3,1.2)';
+      card.style.transform = 'translateX(0) rotate(0)';
+    }
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+function editName(card, sticker){
+  const nm = card.querySelector('.nm');
+  if(!nm) return;
+  const input = document.createElement('input');
+  input.className = 'nm-input';
+  input.value = sticker.name;
+  input.maxLength = 28;
+  input.autocapitalize = 'none';
+  nm.replaceWith(input);
+  input.focus(); input.select();
+  const commit = ()=>{
+    sticker.name = (input.value.trim() || sticker.name).toLowerCase();
+    const span = document.createElement('span');
+    span.className = 'nm'; span.setAttribute('role','button'); span.tabIndex = 0;
+    span.textContent = sticker.name;
+    span.addEventListener('click', ()=> editName(card, sticker));
+    span.addEventListener('keydown', e=>{ if(e.key==='Enter') editName(card, sticker); });
+    input.replaceWith(span);
+  };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); if(e.key==='Escape'){ input.value=sticker.name; input.blur(); } });
+}
+
+/* ---------------- add to library + confetti-lite ---------------- */
+// listen on the wrapper: the invisible haptic switch sits on top of the
+// button and receives the actual tap (its click bubbles up here)
+$('addWrap').addEventListener('click', ()=>{
+  if(S.phase !== Phase.TRIAGE) return;
+  S.phase = Phase.DONE;
+  sndSuccess();
+  const r = $('btnAdd').getBoundingClientRect();
+  confettiLite(r.left + r.width/2, r.top + r.height/2);
+  const card = document.querySelector('.tcard');
+  if(card && !RM){
+    card.animate([
+      { transform:'translateY(0) scale(1)', opacity:1 },
+      { transform:'translateY(26px) scale(.9)', opacity:0 }
+    ], { duration:320, easing:'ease-in', fill:'forwards' });
+  }
+  later(enterDone, dur(560));
+});
+
+function confettiLite(x, y){
+  if(RM) return;
+  const colors = ['#FF2300','#00C46A','#8B5CF6','#FFD500','#0A0A0A'];
+  for(let i=0;i<22;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    const sz = rand(5,10);
+    c.style.width = sz+'px'; c.style.height = sz*(Math.random()<.4?1:.6)+'px';
+    c.style.background = colors[i % colors.length];
+    c.style.borderRadius = Math.random()<.35 ? '999px' : '2px';
+    document.body.appendChild(c);
+    const ang = rand(-Math.PI, 0), v = rand(60,160);
+    const vx = Math.cos(ang)*v*rand(.6,1.4), vy = Math.sin(ang)*v;
+    c.animate([
+      { transform:`translate(${x}px, ${y}px) rotate(0deg)`, opacity:1 },
+      { transform:`translate(${x+vx}px, ${y+vy}px) rotate(${rand(-180,180)}deg)`, opacity:1, offset:.45 },
+      { transform:`translate(${x+vx*1.3}px, ${y+vy*.2+150}px) rotate(${rand(-360,360)}deg)`, opacity:0 }
+    ], { duration:rand(700,1050), easing:'cubic-bezier(.2,.6,.4,1)' }).onfinish = ()=> c.remove();
+    later(()=> c.remove(), 1500); // safety net if onfinish never fires
+  }
+}
+
+function enterDone(){
+  showScreen('done');
+  const row = $('doneRow');
+  row.innerHTML = '';
+  S.stickers.forEach((st,i)=>{
+    const m = document.createElement('div');
+    m.className = 'mini';
+    m.style.setProperty('--rot', rand(-6,6)+'deg');
+    const img = document.createElement('img');
+    img.src = st.url; img.alt = st.name;
+    m.appendChild(img);
+    row.appendChild(m);
+    if(!RM){
+      m.animate([
+        { transform:`translateY(18px) rotate(var(--rot)) scale(.7)`, opacity:0 },
+        { transform:`translateY(0) rotate(var(--rot)) scale(1)`, opacity:1 }
+      ], { duration:360, delay:i*90, easing:'cubic-bezier(.25,1.2,.4,1)', fill:'backwards' });
+    }
+  });
+  const n = S.stickers.length;
+  $('doneSub').textContent = `${n} fresh peel${n===1?'':'s'}, safe and sound.`;
+}
+
+$('btnAgain').addEventListener('click', ()=>{
+  clearTimers();
+  if(S.stream && S.stream.active){ S.usingUpload = false; enterLive(); }
+  else { S.phase = Phase.PERM; showScreen('perm'); }
+});
+
+/* keep region overlays roughly aligned on resize/rotate */
+addEventListener('resize', ()=>{
+  if(S.phase !== Phase.FROZEN || !S.cap) return;
+  activeRegions().forEach(rg=>{
+    const p = img2scr(rg.cx - rg.r, rg.cy - rg.r);
+    const size = rg.r*2*p.s;
+    rg.el.style.left = p.x+'px'; rg.el.style.top = p.y+'px';
+    rg.el.style.width = size+'px'; rg.el.style.height = size+'px';
+  });
+});
+</script>
+</body>
+</html>
