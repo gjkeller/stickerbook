@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+  Design tokens from docs/prescriptive/design-language.md.
+  Canonical reference mockup: mockups/final-stickerbook.html.
+*/
+@theme {
+  --color-ink: #17171a;
+  --color-paper: #ffffff;
+  --color-red: #ff2300;
+  --color-green: #00c46a;
+  --color-purple: #8b5cf6;
+  --color-yellow: #ffd500;
+  --color-grey: #6b6b70;
+  --color-line: #e7e7e9;
+
+  --font-display: var(--font-archivo), "Arial Black", sans-serif;
+  --font-body: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-scrawl: var(--font-caveat), cursive;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+
+/* Marquee ticker (design-language.md → marquee on yellow). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 26s linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}

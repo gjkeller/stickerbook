@@ -15,8 +15,7 @@ Every doc in `docs/` has frontmatter `type: prescriptive | descriptive`.
 - **descriptive** (`docs/descriptive/`): mirror of the code. A descriptive doc that disagrees with code is a bug in the doc — fix it **in the same commit** as the code change. Frontmatter `status: planned | live` per section or doc; flip `planned → live` as you implement.
 
 ## Task discipline
-- Workstream tasks in `instructions/*.md` are checklists. A task may be checked `[x]` only with **proof** (commit SHA, test output, screenshot path, curl result) noted inline. Parent tasks complete only when all children are.
-- When a workstream finishes, set its frontmatter `status: complete`.
+- `instructions/*.md` are lightweight plan checklists (not ralph loops). Check items off as they land; note evidence (commit SHA / URL) when it's cheap to do so.
 - Something failed and you learned a rule? Add a sign to `docs/conventions.md`.
 
 ## Commands
