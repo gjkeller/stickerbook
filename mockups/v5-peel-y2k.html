@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>peel.wtf — scan your lid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1730;
+    --ink-soft:#4a4266;
+    --ink-faint:#7a7398;
+    --violet:#8b5cf6;
+    --cyan:#22d3ee;
+    --pink:#f472d0;
+    --lav:#f3effb;
+    --glass:rgba(255,255,255,.55);
+    --glass-strong:rgba(255,255,255,.72);
+    --line:rgba(255,255,255,.9);
+    --chrome:linear-gradient(180deg,#fff 0%,#c9c2f0 42%,#8b5cf6 55%,#f472d0 78%,#fff 100%);
+    --foil:linear-gradient(115deg,#ff6ec4,#ffd86e,#7bffb0,#6ec4ff,#c56bff,#ff6ec4);
+    --r:22px;
+    --shadow:0 18px 50px -22px rgba(90,60,160,.5);
+    --sticker-shadow:drop-shadow(0 6px 8px rgba(80,50,140,.28));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--lav);
+    line-height:1.55;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* animated iridescent mesh */
+  .mesh{position:fixed;inset:-20%;z-index:-2;filter:blur(10px);opacity:.9;
+    background:
+      radial-gradient(38% 42% at 18% 22%,rgba(139,92,246,.42),transparent 60%),
+      radial-gradient(40% 46% at 82% 18%,rgba(34,211,238,.42),transparent 62%),
+      radial-gradient(46% 50% at 72% 82%,rgba(244,114,208,.40),transparent 62%),
+      radial-gradient(44% 48% at 22% 84%,rgba(180,255,214,.42),transparent 62%),
+      var(--lav);
+    animation:drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift{
+    0%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-3%,2%) scale(1.06)}
+    100%{transform:translate(2%,-2%) scale(1.03)}
+  }
+  .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background:radial-gradient(circle at 50% 0%,transparent 60%,rgba(255,255,255,.35))}
+  .spark{position:fixed;pointer-events:none;z-index:9999;font-size:13px;will-change:transform,opacity;
+    animation:sparkOut .9s ease-out forwards}
+  @keyframes sparkOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    to{opacity:0;transform:translate(-50%,-140%) scale(.3) rotate(40deg)}}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px) saturate(1.4);
+    background:rgba(255,255,255,.42);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:20px}
+  .wordmark{font-family:"Unbounded",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;
+    background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 1px 0 rgba(255,255,255,.4);position:relative;line-height:1}
+  .wordmark .tld{-webkit-text-fill-color:var(--violet);background:none;font-weight:600}
+  .pill-links{display:flex;gap:6px;margin-left:14px}
+  .pill-links a{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:14px;color:var(--ink-soft);
+    text-decoration:none;padding:7px 15px;border-radius:999px;transition:.2s}
+  .pill-links a:hover{background:var(--glass);color:var(--ink)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .cta{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14px;color:#fff;
+    text-decoration:none;padding:9px 20px;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(120deg,var(--violet),var(--pink) 60%,var(--cyan));
+    box-shadow:0 8px 22px -8px rgba(139,92,246,.7);transition:.2s;position:relative}
+  .cta:hover{transform:translateY(-1px);filter:saturate(1.15) brightness(1.05)}
+  .avatar{width:36px;height:36px;border-radius:999px;background:conic-gradient(from 40deg,#ffd86e,#f472d0,#8b5cf6,#22d3ee,#ffd86e);
+    padding:2px;flex:none}
+  .avatar span{display:block;width:100%;height:100%;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='12' r='6' fill='%238b5cf6'/%3E%3Cpath d='M4 30c0-7 5-11 12-11s12 4 12 11z' fill='%23f472d0'/%3E%3C/svg%3E") center/cover}
+
+  /* ---------- HERO ---------- */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;
+    padding:64px 0 40px}
+  .est{display:inline-flex;align-items:center;gap:7px;font-family:"Space Grotesk",sans-serif;
+    font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--violet);
+    background:var(--glass-strong);border:1px solid var(--line);padding:6px 14px;border-radius:999px;
+    box-shadow:var(--shadow)}
+  .est b{color:var(--pink)}
+  h1{font-family:"Unbounded",sans-serif;font-weight:800;font-size:66px;line-height:.98;
+    letter-spacing:-1.5px;margin:22px 0 0;text-wrap:balance}
+  h1 .holo{background:var(--foil);background-size:280% 280%;-webkit-background-clip:text;background-clip:text;
+    color:transparent;animation:foilshift 6s linear infinite}
+  @keyframes foilshift{0%{background-position:0% 50%}100%{background-position:280% 50%}}
+  .sub{font-size:19px;color:var(--ink-soft);max-width:30ch;margin-top:20px}
+  .hero-actions{display:flex;align-items:center;gap:18px;margin-top:30px;flex-wrap:wrap}
+  .cta.big{font-size:16px;padding:15px 30px}
+  .cta.big svg{vertical-align:-3px;margin-right:8px}
+  .ticker{font-family:"Space Grotesk",sans-serif;font-size:14px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px}
+  .counter{font-family:"Space Grotesk",sans-serif;font-weight:700;color:var(--ink);
+    background:#1a1730;color:#7bffb0;padding:3px 9px;border-radius:7px;letter-spacing:1px;
+    font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+
+  /* phone frame */
+  .phone-wrap{display:flex;justify-content:center;perspective:1200px}
+  .phone{width:288px;height:588px;border-radius:46px;padding:11px;position:relative;
+    background:linear-gradient(150deg,#e9e3fb,#cfc6f0 40%,#b8aee8);
+    box-shadow:0 40px 80px -30px rgba(90,50,150,.6),0 0 0 1px rgba(255,255,255,.6) inset;
+    transform:rotate(3deg);animation:float 7s ease-in-out infinite}
+  @keyframes float{50%{transform:rotate(3deg) translateY(-12px)}}
+  .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;
+    background:linear-gradient(160deg,#3a3550,#221f36)}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:22px;
+    background:#0d0b18;border-radius:999px;z-index:5}
+  /* viewfinder scene */
+  .vf-scene{position:absolute;inset:0}
+  .vf-scene .desk{position:absolute;inset:0;
+    background:linear-gradient(165deg,#6b5f8a 0%,#4a4166 55%,#332c4d 100%)}
+  .vf-scene .laptop{position:absolute;left:-8%;bottom:14%;width:116%;height:52%;border-radius:16px 16px 0 0;
+    background:linear-gradient(160deg,#8d86a8,#514a6e);transform:rotate(-4deg);
+    box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+  .traced{position:absolute;left:31%;top:34%;width:110px;height:110px;z-index:3;
+    filter:drop-shadow(0 0 10px rgba(123,255,176,.9))}
+  .traced .contour{fill:none;stroke:#7bffb0;stroke-width:3;stroke-dasharray:10 7;
+    animation:march 1s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-34}}
+  .vf-ui{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .vf-corner{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.85)}
+  .vf-corner.tl{top:58px;left:26px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+  .vf-corner.tr{top:58px;right:26px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+  .vf-corner.bl{bottom:120px;left:26px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+  .vf-corner.br{bottom:120px;right:26px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+  .spotted{position:absolute;top:58px;left:50%;transform:translateX(-50%);
+    font-family:"Space Grotesk",sans-serif;font-size:12px;font-weight:600;color:#1a1730;
+    background:rgba(123,255,176,.92);padding:6px 13px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;align-items:center;gap:6px}
+  .spotted .dot{width:7px;height:7px;border-radius:999px;background:#1a1730;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .shutter{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+    width:64px;height:64px;border-radius:999px;background:rgba(255,255,255,.25);
+    border:3px solid #fff;display:grid;place-items:center}
+  .shutter i{width:46px;height:46px;border-radius:999px;
+    background:linear-gradient(120deg,#f472d0,#8b5cf6,#22d3ee);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(.88)}}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:26px 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+  .sec-head h2{font-family:"Unbounded",sans-serif;font-weight:700;font-size:32px;letter-spacing:-.8px}
+  .sec-head .note{font-family:"Space Grotesk",sans-serif;color:var(--ink-faint);font-size:14px}
+  .sparkle{color:var(--pink)}
+
+  /* feed masonry */
+  .feed{columns:3;column-gap:20px}
+  @media(max-width:900px){.feed{columns:2}}
+  @media(max-width:600px){.feed{columns:1}}
+  .card{break-inside:avoid;margin-bottom:20px;border-radius:var(--r);position:relative;
+    background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);
+    box-shadow:var(--shadow);overflow:hidden}
+  .card:hover{transform:translateY(-4px);transition:.25s}
+  .card{transition:.25s}
+  .sticker-stage{padding:26px 20px 14px;display:grid;place-items:center;min-height:150px;
+    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.5),transparent 70%)}
+  .sticker-stage svg{filter:var(--sticker-shadow)}
+  .card-meta{padding:0 16px 16px;display:flex;flex-direction:column;gap:9px}
+  .card-name{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-family:"Space Grotesk",sans-serif;font-size:12px;font-weight:500;color:var(--ink-soft);
+    background:rgba(255,255,255,.6);border:1px solid var(--line);padding:4px 10px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:5px}
+  .chip.own::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--cyan)}
+  .chip.like{color:#e14b9a}
+  .badge-first{position:absolute;top:12px;left:12px;z-index:4;font-family:"Space Grotesk",sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#3a2a00;
+    background:linear-gradient(120deg,#ffe08a,#ffb347);padding:5px 11px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(255,170,60,.5);display:flex;align-items:center;gap:5px}
+
+  /* capture-event card */
+  .event-card{background:linear-gradient(150deg,rgba(139,92,246,.9),rgba(244,114,208,.85));
+    color:#fff;padding:22px;border:1px solid rgba(255,255,255,.4)}
+  .event-card .who{font-family:"Space Grotesk",sans-serif;font-weight:600;display:flex;align-items:center;gap:10px}
+  .ev-av{width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.9);flex:none;
+    display:grid;place-items:center;font-family:"Unbounded";font-weight:700;color:var(--violet);font-size:14px}
+  .event-card h3{font-family:"Unbounded",sans-serif;font-weight:700;font-size:24px;margin:14px 0 4px;line-height:1.1}
+  .event-card p{font-size:14px;opacity:.92}
+  .mini-stickers{display:flex;margin-top:16px}
+  .mini-stickers svg{width:44px;height:44px;margin-left:-10px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+  .mini-stickers svg:first-child{margin-left:0}
+
+  /* arrangement / macbook card */
+  .arr-card{padding:20px}
+  .arr-card .lid-label{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14px;
+    display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+
+  /* rarest strip */
+  .rare{border-radius:26px;padding:28px 26px;background:var(--glass-strong);border:1px solid var(--line);
+    box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+  .rare-row{display:flex;gap:22px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rare-item{flex:none;width:150px;text-align:center}
+  .rare-item .r-stage{height:118px;display:grid;place-items:center;border-radius:18px;
+    background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),transparent 72%)}
+  .rare-item .r-stage svg{filter:var(--sticker-shadow)}
+  .rank{font-family:"Unbounded",sans-serif;font-weight:800;font-size:13px;color:var(--pink)}
+  .rare-item .rn{font-family:"Space Grotesk";font-weight:600;font-size:14px;margin-top:6px}
+  .rare-item .rc{font-family:"Space Grotesk";font-size:12px;color:var(--ink-faint)}
+
+  /* leaderboard mini */
+  .lead{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+  @media(max-width:700px){.lead{grid-template-columns:1fr}}
+  .lead-box{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:20px 22px;
+    backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+  .lead-box h4{font-family:"Space Grotesk";font-weight:700;font-size:14px;text-transform:uppercase;
+    letter-spacing:.6px;color:var(--violet);margin-bottom:12px}
+  .lead-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(139,92,246,.2);
+    font-family:"Space Grotesk"}
+  .lead-row:last-child{border-bottom:0}
+  .lead-row .pos{font-weight:700;color:var(--pink);width:20px;font-variant-numeric:tabular-nums}
+  .lead-row .nm{font-weight:500;flex:1;font-size:14px}
+  .lead-row .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink)}
+
+  /* marquee */
+  .marquee{overflow:hidden;white-space:nowrap;margin:8px 0;padding:12px 0;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.3)}
+  .marquee div{display:inline-block;animation:scroll 26s linear infinite;
+    font-family:"Space Grotesk";font-weight:600;color:var(--ink-soft);font-size:14px}
+  .marquee b{color:var(--violet)}
+  .marquee .star{color:var(--pink)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* footer */
+  footer{margin-top:40px;padding:40px 0 60px;border-top:1px solid var(--line);
+    background:rgba(255,255,255,.34);backdrop-filter:blur(8px)}
+  .foot-in{max-width:1180px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between;
+    gap:30px;flex-wrap:wrap}
+  .foot-brand .wordmark{font-size:20px}
+  .foot-brand p{font-size:13px;color:var(--ink-faint);margin-top:10px;max-width:34ch;font-family:"Space Grotesk"}
+  .foot-cols{display:flex;gap:56px;flex-wrap:wrap}
+  .foot-col h5{font-family:"Space Grotesk";font-size:12px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--ink);margin-bottom:12px}
+  .foot-col a{display:block;font-size:14px;color:var(--ink-soft);text-decoration:none;margin-bottom:8px;font-family:"Space Grotesk"}
+  .foot-col a:hover{color:var(--violet)}
+  .foot-bottom{max-width:1180px;margin:28px auto 0;padding:0 28px;font-size:12px;color:var(--ink-faint);
+    font-family:"Space Grotesk";display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr;gap:34px}
+    h1{font-size:48px}
+    .pill-links{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important}
+    .mesh{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="mesh"></div>
+<div class="grain"></div>
+
+<!-- reusable sticker sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-foil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6ec4"/><stop offset=".3" stop-color="#ffd86e"/>
+      <stop offset=".55" stop-color="#7bffb0"/><stop offset=".8" stop-color="#6ec4ff"/>
+      <stop offset="1" stop-color="#c56bff"/>
+      <animate attributeName="x1" values="0;1;0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="g-bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe259"/><stop offset="1" stop-color="#ffa751"/></linearGradient>
+    <linearGradient id="g-flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd93d"/><stop offset=".5" stop-color="#ff7a45"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient>
+    <linearGradient id="g-rocket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+    <filter id="halo" x="-30%" y="-30%" width="160%" height="160%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
+      <feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="h"/>
+      <feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<nav>
+  <div class="nav-in">
+    <div class="wordmark">peel<span class="tld">.wtf</span></div>
+    <div class="pill-links">
+      <a href="#feed">feed</a>
+      <a href="#catalog">catalog</a>
+      <a href="#leaderboard">leaderboard</a>
+    </div>
+    <div class="nav-right">
+      <button class="cta">✦ scan your lid</button>
+      <div class="avatar"><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-copy">
+      <span class="est">✦ est. 2026 · <b>&nbsp;beta</b></span>
+      <h1>Peel every sticker off your&nbsp;<span class="holo">laptop lid.</span></h1>
+      <p class="sub">Point your phone at your machine. We trace each sticker, die-cut it, kill the glare, and rebuild your lid as a virtual twin you can show off.</p>
+      <div class="hero-actions">
+        <button class="cta big">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Scan your lid
+        </button>
+        <div class="ticker">✦ <span class="counter" id="tick">12,431</span> stickers peeled</div>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="vf-scene">
+            <div class="desk"></div>
+            <div class="laptop"></div>
+            <svg class="traced" viewBox="0 0 120 120">
+              <path class="contour" d="M22 34 Q18 20 34 20 L92 22 Q104 24 100 42 L98 88 Q96 102 80 100 L34 98 Q20 96 22 80 Z"/>
+            </svg>
+          </div>
+          <div class="vf-ui">
+            <div class="vf-corner tl"></div><div class="vf-corner tr"></div>
+            <div class="vf-corner bl"></div><div class="vf-corner br"></div>
+            <div class="spotted"><span class="dot"></span>1 sticker spotted</div>
+            <div class="shutter"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div><span class="star">✦</span> now peeling laptops in 41 countries &nbsp; <span class="star">✦</span> <b>maya</b> just claimed FIRST OWNER on "rubber duck debugger" &nbsp; <span class="star">✦</span> 8 new stickers in the catalog today &nbsp; <span class="star">✦</span> your lid is 3 stickers away from the top 100 &nbsp; <span class="star">✦</span> now peeling laptops in 41 countries &nbsp; <span class="star">✦</span> <b>maya</b> just claimed FIRST OWNER on "rubber duck debugger" &nbsp; <span class="star">✦</span> 8 new stickers in the catalog today &nbsp; <span class="star">✦</span> your lid is 3 stickers away from the top 100 &nbsp; </div>
+</div>
+
+<div class="wrap">
+  <!-- FEED -->
+  <section id="feed">
+    <div class="sec-head">
+      <h2>the feed</h2>
+      <span class="note"><span class="sparkle">✦</span> fresh peels from people who over-decorate their machines</span>
+    </div>
+
+    <div class="feed">
+
+      <!-- FIRST OWNER sticker: holo star -->
+      <article class="card">
+        <div class="badge-first">✦ first owner</div>
+        <div class="sticker-stage">
+          <svg width="130" height="130" viewBox="0 0 130 130" filter="url(#halo)">
+            <path d="M65 12 L79 48 L118 50 L87 74 L98 112 L65 90 L32 112 L43 74 L12 50 L51 48 Z" fill="url(#g-foil)" stroke="#fff" stroke-width="0"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Holo Star ✦</div>
+          <div class="chips"><span class="chip own">owned by 4</span><span class="chip">foil · rare</span></div>
+        </div>
+      </article>
+
+      <!-- capture event card -->
+      <article class="card event-card">
+        <div class="who"><span class="ev-av">M</span>@maya</div>
+        <h3>peeled 7 stickers off one lid</h3>
+        <p>auto-detected, die-cut & added to her virtual twin in 4 seconds.</p>
+        <div class="mini-stickers">
+          <svg viewBox="0 0 60 60" filter="url(#halo)"><path d="M34 6 L14 34 H28 L24 54 L46 24 H32 Z" fill="url(#g-bolt)"/></svg>
+          <svg viewBox="0 0 60 60" filter="url(#halo)"><ellipse cx="30" cy="20" rx="20" ry="9" fill="#5eead4"/><path d="M10 20 v18 c0 5 9 9 20 9 s20-4 20-9 V20" fill="#2dd4bf"/><ellipse cx="30" cy="20" rx="20" ry="9" fill="#99f6e4"/></svg>
+          <svg viewBox="0 0 60 60" filter="url(#halo)"><path d="M18 44 C10 34 14 20 30 8 C46 20 50 34 42 44 C40 52 20 52 18 44Z" fill="url(#g-flame)"/></svg>
+          <svg viewBox="0 0 60 60" filter="url(#halo)"><path d="M30 50 C10 34 12 16 30 10 C48 16 50 34 30 50Z" fill="#f472d0"/></svg>
+        </div>
+      </article>
+
+      <!-- happy database -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="120" height="130" viewBox="0 0 120 130" filter="url(#halo)">
+            <ellipse cx="60" cy="30" rx="42" ry="18" fill="#38bdf8"/>
+            <path d="M18 30 v52 c0 10 19 18 42 18 s42-8 42-18 V30" fill="#0ea5e9"/>
+            <ellipse cx="60" cy="30" rx="42" ry="18" fill="#7dd3fc"/>
+            <circle cx="49" cy="30" r="4" fill="#0b3a52"/><circle cx="71" cy="30" r="4" fill="#0b3a52"/>
+            <path d="M50 40 q10 8 20 0" stroke="#0b3a52" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Happy Little DB</div>
+          <div class="chips"><span class="chip own">owned by 12</span></div>
+        </div>
+      </article>
+
+      <!-- SHIP IT ribbon -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="150" height="90" viewBox="0 0 150 90" filter="url(#halo)">
+            <path d="M8 26 L142 26 L130 45 L142 64 L8 64 L20 45 Z" fill="#7c3aed"/>
+            <path d="M8 26 L20 45 L8 64 L0 64 L8 45 L0 26 Z" fill="#5b21b6"/>
+            <text x="75" y="52" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="22" fill="#fff" letter-spacing="1">SHIP IT</text>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Ship It Ribbon</div>
+          <div class="chips"><span class="chip own">owned by 31</span><span class="chip like">♥ 214</span></div>
+        </div>
+      </article>
+
+      <!-- octopus with headphones -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="126" height="126" viewBox="0 0 126 126" filter="url(#halo)">
+            <path d="M28 84 q-6 14 4 18 q8-2 8-12 M46 92 q-2 16 6 18 q6-4 4-14 M80 92 q2 14 -6 18 q-6-4 -4-14 M98 84 q6 14 -4 18 q-8-2 -8-12" stroke="#a855f7" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M28 62 a35 35 0 0 1 70 0 v22 a35 35 0 0 1 -70 0 Z" fill="#c084fc"/>
+            <path d="M22 56 a41 12 0 0 1 82 0" stroke="#7c3aed" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <rect x="16" y="52" width="12" height="18" rx="5" fill="#7c3aed"/><rect x="98" y="52" width="12" height="18" rx="5" fill="#7c3aed"/>
+            <circle cx="50" cy="60" r="5.5" fill="#3b0764"/><circle cx="76" cy="60" r="5.5" fill="#3b0764"/>
+            <path d="M55 74 q8 6 16 0" stroke="#3b0764" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">DJ Octo</div>
+          <div class="chips"><span class="chip own">owned by 9</span></div>
+        </div>
+      </article>
+
+      <!-- arrangement card: macbook lid -->
+      <article class="card arr-card">
+        <svg width="100%" viewBox="0 0 320 220">
+          <defs>
+            <linearGradient id="lid" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#6e6b78"/><stop offset=".5" stop-color="#4b4954"/><stop offset="1" stop-color="#3a3842"/>
+            </linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(255,255,255,.7)"/><stop offset=".08" stop-color="rgba(255,255,255,0)"/></linearGradient>
+          </defs>
+          <rect x="24" y="14" width="272" height="190" rx="20" fill="url(#lid)"/>
+          <rect x="24" y="14" width="272" height="190" rx="20" fill="url(#edge)"/>
+          <rect x="24.5" y="14.5" width="271" height="189" rx="19.5" fill="none" stroke="rgba(255,255,255,.25)"/>
+          <!-- generic leaf logo cutout -->
+          <g opacity=".55" transform="translate(160,108)">
+            <path d="M0 -16 C10 -8 10 8 0 16 C-10 8 -10 -8 0 -16Z" fill="#8b869a"/>
+            <path d="M0 -14 V14" stroke="#3a3842" stroke-width="2"/>
+          </g>
+          <!-- scattered stickers -->
+          <g transform="translate(70,52) rotate(-12)" filter="url(#halo)"><path d="M20 0 L26 14 L40 15 L29 24 L33 38 L20 30 L7 38 L11 24 L0 15 L14 14Z" fill="url(#g-foil)"/></g>
+          <g transform="translate(210,40) rotate(10)" filter="url(#halo)"><path d="M22 2 L8 22 H18 L15 38 L32 16 H22 Z" fill="url(#g-bolt)"/></g>
+          <g transform="translate(230,120) rotate(-8)" filter="url(#halo)"><path d="M12 30 C4 20 6 8 20 2 C34 8 34 22 20 34 C18 40 14 40 12 30Z" fill="url(#g-flame)"/></g>
+          <g transform="translate(60,120) rotate(8)" filter="url(#halo)"><ellipse cx="22" cy="12" rx="22" ry="8" fill="#7dd3fc"/><path d="M0 12 v14 c0 4 10 8 22 8 s22-4 22-8 V12" fill="#0ea5e9"/><ellipse cx="22" cy="12" rx="22" ry="8" fill="#bae6fd"/></g>
+          <g transform="translate(120,150) rotate(-5)" filter="url(#halo)"><path d="M20 34 C4 22 6 8 20 4 C34 8 36 22 20 34Z" fill="#f472d0"/></g>
+        </svg>
+        <div class="lid-label"><span>@devsh · "current state" 🪄</span><span class="chip like">♥ 512</span></div>
+      </article>
+
+      <!-- terminal with a face -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="140" height="112" viewBox="0 0 140 112" filter="url(#halo)">
+            <rect x="10" y="10" width="120" height="92" rx="12" fill="#1e1b2e"/>
+            <rect x="10" y="10" width="120" height="22" rx="12" fill="#2d2a45"/>
+            <circle cx="26" cy="21" r="4" fill="#ff5f57"/><circle cx="40" cy="21" r="4" fill="#febc2e"/><circle cx="54" cy="21" r="4" fill="#28c840"/>
+            <circle cx="52" cy="58" r="6" fill="#7bffb0"/><circle cx="88" cy="58" r="6" fill="#7bffb0"/>
+            <path d="M50 78 q20 12 40 0" stroke="#7bffb0" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <text x="24" y="98" font-family="monospace" font-size="12" fill="#7bffb0">~ %</text>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Terminal Pal</div>
+          <div class="chips"><span class="chip own">owned by 27</span></div>
+        </div>
+      </article>
+
+      <!-- works on my machine oval -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="150" height="104" viewBox="0 0 150 104" filter="url(#halo)">
+            <ellipse cx="75" cy="52" rx="66" ry="42" fill="#10b981"/>
+            <ellipse cx="75" cy="52" rx="58" ry="35" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+            <text x="75" y="46" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#fff">WORKS ON</text>
+            <text x="75" y="66" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#fff">MY MACHINE</text>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Works On My Machine</div>
+          <div class="chips"><span class="chip own">owned by 88</span><span class="chip like">♥ 640</span></div>
+        </div>
+      </article>
+
+      <!-- lightning bolt mascot -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="120" height="132" viewBox="0 0 120 132" filter="url(#halo)">
+            <path d="M66 8 L26 70 H52 L44 124 L94 52 H64 Z" fill="url(#g-bolt)"/>
+            <circle cx="52" cy="52" r="5" fill="#3a2a00"/><circle cx="66" cy="52" r="5" fill="#3a2a00"/>
+            <path d="M52 64 q7 6 14 0" stroke="#3a2a00" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Sparky the Bolt</div>
+          <div class="chips"><span class="chip own">owned by 53</span></div>
+        </div>
+      </article>
+
+      <!-- rocket -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="104" height="140" viewBox="0 0 104 140" filter="url(#halo)">
+            <path d="M52 6 C74 24 78 58 74 90 H30 C26 58 30 24 52 6Z" fill="url(#g-rocket)"/>
+            <circle cx="52" cy="46" r="12" fill="#fff"/><circle cx="52" cy="46" r="7" fill="#22d3ee"/>
+            <path d="M30 78 L14 100 L34 92Z" fill="#818cf8"/><path d="M74 78 L90 100 L70 92Z" fill="#818cf8"/>
+            <path d="M42 92 h20 l-4 22 q-6 8 -12 0Z" fill="url(#g-flame)"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Deploy Rocket</div>
+          <div class="chips"><span class="chip own">owned by 19</span></div>
+        </div>
+      </article>
+
+      <!-- pixel heart -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="120" height="112" viewBox="0 0 120 112" filter="url(#halo)" shape-rendering="crispEdges">
+            <g fill="#ff4d8d">
+              <rect x="24" y="20" width="16" height="16"/><rect x="40" y="20" width="16" height="16"/>
+              <rect x="64" y="20" width="16" height="16"/><rect x="80" y="20" width="16" height="16"/>
+              <rect x="16" y="36" width="88" height="16"/>
+              <rect x="24" y="52" width="72" height="16"/>
+              <rect x="32" y="68" width="56" height="16"/>
+              <rect x="44" y="84" width="32" height="16"/>
+            </g>
+            <rect x="32" y="36" width="12" height="12" fill="#ff9ec2"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Pixel Heart</div>
+          <div class="chips"><span class="chip own">owned by 64</span><span class="chip like">♥ 301</span></div>
+        </div>
+      </article>
+
+      <!-- rubber duck -->
+      <article class="card">
+        <div class="sticker-stage">
+          <svg width="126" height="120" viewBox="0 0 126 120" filter="url(#halo)">
+            <path d="M30 78 C18 78 14 66 22 60 C10 58 12 46 24 46 C24 30 42 20 60 24 C60 14 74 12 76 22 C92 20 100 40 88 52 C104 56 100 76 82 78 Z" fill="#ffd93d"/>
+            <path d="M76 22 q16 -4 20 8 l-16 6 Z" fill="#ff9f1c"/>
+            <circle cx="70" cy="40" r="4.5" fill="#3a2a00"/>
+          </svg>
+        </div>
+        <div class="card-meta">
+          <div class="card-name">Rubber Duck Debugger</div>
+          <div class="chips"><span class="chip own">owned by 7</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- RAREST / CATALOG -->
+  <section id="catalog">
+    <div class="rare">
+      <div class="sec-head" style="margin-bottom:18px">
+        <h2 style="font-size:26px">rarest this week</h2>
+        <span class="note"><span class="sparkle">✦</span> canonical catalog · fewest owners on record</span>
+      </div>
+      <div class="rare-row">
+        <div class="rare-item"><div class="r-stage"><svg width="86" height="86" viewBox="0 0 130 130" filter="url(#halo)"><path d="M65 12 L79 48 L118 50 L87 74 L98 112 L65 90 L32 112 L43 74 L12 50 L51 48 Z" fill="url(#g-foil)"/></svg></div><div class="rank">#1 rarest</div><div class="rn">Holo Star</div><div class="rc">4 owners</div></div>
+        <div class="rare-item"><div class="r-stage"><svg width="86" height="82" viewBox="0 0 126 120" filter="url(#halo)"><path d="M30 78 C18 78 14 66 22 60 C10 58 12 46 24 46 C24 30 42 20 60 24 C60 14 74 12 76 22 C92 20 100 40 88 52 C104 56 100 76 82 78 Z" fill="#ffd93d"/><path d="M76 22 q16 -4 20 8 l-16 6 Z" fill="#ff9f1c"/><circle cx="70" cy="40" r="4.5" fill="#3a2a00"/></svg></div><div class="rank">#2 rarest</div><div class="rn">Rubber Duck</div><div class="rc">7 owners</div></div>
+        <div class="rare-item"><div class="r-stage"><svg width="82" height="82" viewBox="0 0 126 126" filter="url(#halo)"><path d="M28 62 a35 35 0 0 1 70 0 v22 a35 35 0 0 1 -70 0 Z" fill="#c084fc"/><path d="M22 56 a41 12 0 0 1 82 0" stroke="#7c3aed" stroke-width="7" fill="none"/><rect x="16" y="52" width="12" height="18" rx="5" fill="#7c3aed"/><rect x="98" y="52" width="12" height="18" rx="5" fill="#7c3aed"/><circle cx="50" cy="60" r="5.5" fill="#3b0764"/><circle cx="76" cy="60" r="5.5" fill="#3b0764"/></svg></div><div class="rank">#3 rarest</div><div class="rn">DJ Octo</div><div class="rc">9 owners</div></div>
+        <div class="rare-item"><div class="r-stage"><svg width="72" height="94" viewBox="0 0 104 140" filter="url(#halo)"><path d="M52 6 C74 24 78 58 74 90 H30 C26 58 30 24 52 6Z" fill="url(#g-rocket)"/><circle cx="52" cy="46" r="12" fill="#fff"/><circle cx="52" cy="46" r="7" fill="#22d3ee"/><path d="M30 78 L14 100 L34 92Z" fill="#818cf8"/><path d="M74 78 L90 100 L70 92Z" fill="#818cf8"/><path d="M42 92 h20 l-4 22 q-6 8 -12 0Z" fill="url(#g-flame)"/></svg></div><div class="rank">#4 rarest</div><div class="rn">Deploy Rocket</div><div class="rc">19 owners</div></div>
+        <div class="rare-item"><div class="r-stage"><svg width="88" height="88" viewBox="0 0 120 130" filter="url(#halo)"><ellipse cx="60" cy="30" rx="42" ry="18" fill="#7dd3fc"/><path d="M18 30 v52 c0 10 19 18 42 18 s42-8 42-18 V30" fill="#0ea5e9"/><ellipse cx="60" cy="30" rx="42" ry="18" fill="#7dd3fc"/><circle cx="49" cy="30" r="4" fill="#0b3a52"/><circle cx="71" cy="30" r="4" fill="#0b3a52"/></svg></div><div class="rank">#5 rarest</div><div class="rn">Happy Little DB</div><div class="rc">12 owners</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="leaderboard">
+    <div class="sec-head">
+      <h2>leaderboard</h2>
+      <span class="note"><span class="sparkle">✦</span> updated hourly · peeling season 3</span>
+    </div>
+    <div class="lead">
+      <div class="lead-box">
+        <h4>Most stickers peeled</h4>
+        <div class="lead-row"><span class="pos">1</span><span class="nm">@maya</span><span class="val">248</span></div>
+        <div class="lead-row"><span class="pos">2</span><span class="nm">@devsh</span><span class="val">211</span></div>
+        <div class="lead-row"><span class="pos">3</span><span class="nm">@t.nakamura</span><span class="val">190</span></div>
+        <div class="lead-row"><span class="pos">4</span><span class="nm">@priya.builds</span><span class="val">177</span></div>
+        <div class="lead-row"><span class="pos">5</span><span class="nm">@you</span><span class="val">142</span></div>
+      </div>
+      <div class="lead-box">
+        <h4>Most FIRST OWNER badges</h4>
+        <div class="lead-row"><span class="pos">1</span><span class="nm">@t.nakamura</span><span class="val">31 ✦</span></div>
+        <div class="lead-row"><span class="pos">2</span><span class="nm">@maya</span><span class="val">24 ✦</span></div>
+        <div class="lead-row"><span class="pos">3</span><span class="nm">@leo.exe</span><span class="val">18 ✦</span></div>
+        <div class="lead-row"><span class="pos">4</span><span class="nm">@harper</span><span class="val">15 ✦</span></div>
+        <div class="lead-row"><span class="pos">5</span><span class="nm">@devsh</span><span class="val">12 ✦</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <div class="wordmark">peel<span class="tld">.wtf</span></div>
+      <p>Scan the sticker chaos on your lid, keep a die-cut library, and build a virtual twin worth showing off. <span class="sparkle">✦</span></p>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h5>Product</h5>
+        <a href="#">Scan your lid</a><a href="#feed">The feed</a><a href="#catalog">Catalog</a><a href="#leaderboard">Leaderboard</a>
+      </div>
+      <div class="foot-col">
+        <h5>Peelers</h5>
+        <a href="#">Your library</a><a href="#">Virtual twin</a><a href="#">First owner rules</a><a href="#">Rarity index</a>
+      </div>
+      <div class="foot-col">
+        <h5>More</h5>
+        <a href="#">Manifesto</a><a href="#">API</a><a href="#">Discord</a><a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 peel.wtf · made by people with too many stickers</span>
+    <span>✦ est. 2026 · no real logos were harmed ✦</span>
+  </div>
+</footer>
+
+<script>
+// cursor sparkle trail
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce){
+  const glyphs=['✦','✧','·','✦'];
+  let last=0;
+  addEventListener('pointermove',e=>{
+    const now=Date.now();
+    if(now-last<55) return; last=now;
+    const s=document.createElement('div');
+    s.className='spark';
+    s.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+    s.style.left=e.clientX+'px'; s.style.top=e.clientY+'px';
+    const hue=(now/8)%360;
+    s.style.color=`hsl(${hue},90%,68%)`;
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),900);
+  },{passive:true});
+}
+// visitor-counter style ticker creep
+const tick=document.getElementById('tick');
+let n=12431;
+setInterval(()=>{ n+=Math.floor(Math.random()*3); tick.textContent=n.toLocaleString(); }, 2600);
+</script>
+</body>
+</html>

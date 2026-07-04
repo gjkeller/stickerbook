@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>lidcheck — scan your lid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #131316;
+    --bg-2: #17171A;
+    --surface: #1c1c20;
+    --surface-2: #27272a;
+    --line: #2c2c31;
+    --line-soft: #232327;
+    --text: #f2f4f7;
+    --text-dim: #9a9aa3;
+    --text-faint: #6a6a72;
+    --accent: #00C46A;
+    --accent-dim: rgba(0,196,106,0.14);
+    --radius-card: 12px;
+    --shadow: 0 6px 24px rgba(0,0,0,0.4);
+    --shadow-soft: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--accent); color: #06110b; }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(19,19,22,0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nav-inner {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .wordmark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wordmark .dot {
+    width: 9px; height: 9px; border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    margin-left: 12px;
+  }
+  .pill-link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+  }
+  .pill-link:hover { color: var(--text); border-color: var(--line); }
+  .pill-link.active { color: var(--text); border-color: var(--line); background: var(--surface); }
+  .nav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cta {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #06110b;
+    background: var(--accent);
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(1.08); box-shadow: 0 0 18px var(--accent-dim); }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 999px;
+    background: linear-gradient(135deg, #3a3a42, #1f1f24);
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; font-weight: 600; color: var(--text-dim);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items: center;
+    padding: 84px 0 72px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 26px;
+  }
+  .eyebrow .pulse {
+    width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-dim); }
+    50% { opacity: 0.6; box-shadow: 0 0 0 5px transparent; }
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 66px;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 22px;
+  }
+  h1 .glow { color: var(--accent); }
+  .subline {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 460px;
+    margin-bottom: 34px;
+    line-height: 1.55;
+  }
+  .hero-actions { display: flex; align-items: center; gap: 18px; }
+  .cta-lg {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #06110b;
+    background: var(--accent);
+    padding: 15px 30px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.18s ease;
+  }
+  .cta-lg:hover { filter: brightness(1.08); box-shadow: 0 0 24px var(--accent-dim); transform: translateY(-1px); }
+  .hero-note { font-size: 13px; color: var(--text-faint); }
+  .hero-note b { color: var(--text-dim); font-weight: 600; }
+
+  /* phone frame */
+  .phone-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 540px;
+  }
+  .phone {
+    position: relative;
+    width: 290px;
+    height: 590px;
+    border-radius: 44px;
+    background: #202024;
+    border: 1px solid #34343a;
+    padding: 11px;
+    box-shadow: var(--shadow), 0 0 60px rgba(0,196,106,0.06);
+    z-index: 2;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    top: 15px; left: 50%; transform: translateX(-50%);
+    width: 92px; height: 24px; border-radius: 999px;
+    background: #0d0d0f;
+    z-index: 5;
+  }
+  .screen {
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 34px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 30% 15%, #2a2725 0%, #1a1917 55%, #131211 100%);
+  }
+  /* viewfinder scene: a desk/laptop hint */
+  .vf-scene {
+    position: absolute; inset: 0;
+  }
+  .vf-desk {
+    position: absolute; left: -10%; right: -10%; bottom: -6%;
+    height: 55%;
+    background: linear-gradient(180deg, #3b352f 0%, #241f1b 100%);
+    transform: perspective(400px) rotateX(42deg);
+    transform-origin: bottom;
+  }
+  .vf-laptop {
+    position: absolute; left: 16%; top: 34%;
+    width: 68%; height: 40%;
+    border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(160deg, #6d6f76 0%, #4b4d53 60%, #3a3c41 100%);
+    box-shadow: 0 18px 30px rgba(0,0,0,0.5);
+    transform: rotate(-2deg);
+  }
+  .vf-laptop::before {
+    content: "";
+    position: absolute; inset: 8px;
+    border-radius: 4px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), transparent);
+  }
+  /* the sticker being traced, sitting on the laptop */
+  .vf-target {
+    position: absolute;
+    left: 33%; top: 40%;
+    width: 92px; height: 92px;
+    z-index: 3;
+  }
+  .vf-target svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .trace {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px var(--accent));
+    stroke-dasharray: 8 6;
+    animation: march 1s linear infinite;
+  }
+  @keyframes march { to { stroke-dashoffset: -28; } }
+  /* corner brackets */
+  .vf-brackets { position: absolute; inset: 22px; pointer-events: none; z-index: 4; }
+  .vf-brackets span {
+    position: absolute; width: 26px; height: 26px;
+    border: 2px solid rgba(242,244,247,0.5);
+  }
+  .vf-brackets .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+  .vf-brackets .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+  .vf-brackets .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
+  .vf-brackets .br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+  .spotted-chip {
+    position: absolute;
+    top: 60px; left: 50%; transform: translateX(-50%);
+    z-index: 6;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--text);
+    background: rgba(19,19,22,0.82);
+    border: 1px solid var(--line);
+    padding: 6px 13px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 7px;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+  .spotted-chip .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .shutter {
+    position: absolute;
+    bottom: 30px; left: 50%; transform: translateX(-50%);
+    z-index: 6;
+    width: 58px; height: 58px; border-radius: 999px;
+    border: 3px solid rgba(242,244,247,0.85);
+    background: transparent;
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .shutter::after {
+    content: ""; width: 42px; height: 42px; border-radius: 999px;
+    background: var(--text);
+    transition: transform 0.12s ease;
+  }
+  .shutter:active::after { transform: scale(0.85); }
+  /* the single winking sticker peeled out, floating over the phone */
+  .peel-sticker {
+    position: absolute;
+    z-index: 4;
+    top: 8%; right: -6%;
+    width: 118px; height: 118px;
+    transform: rotate(-6deg);
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.45));
+    animation: bob 5s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-10px); } }
+  .peel-sticker svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  /* ---------- SECTION HEADINGS ---------- */
+  .section { padding: 40px 0; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sec-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .sec-sub { font-size: 14px; color: var(--text-dim); }
+  .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+  .filter {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 7px 14px; border-radius: 999px;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .filter:hover { color: var(--text); border-color: #3a3a42; }
+  .filter.active { color: #06110b; background: var(--accent); border-color: var(--accent); }
+
+  /* ---------- FEED MASONRY ---------- */
+  .masonry { column-count: 4; column-gap: 18px; }
+  .card {
+    break-inside: avoid;
+    margin-bottom: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--line); box-shadow: var(--shadow); }
+
+  /* sticker card */
+  .sticker-art {
+    position: relative;
+    aspect-ratio: 1/1;
+    display: grid; place-items: center;
+    background: radial-gradient(120% 120% at 50% 30%, #232327 0%, #1a1a1d 100%);
+  }
+  .sticker-art svg { width: 70%; height: 70%; overflow: visible; transition: transform 0.25s ease; }
+  .card:hover .sticker-art svg { transform: scale(1.05) rotate(-2deg); }
+  .card-body { padding: 12px 14px 14px; }
+  .card-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 14px; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-meta { display: flex; align-items: center; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+  .chip {
+    font-size: 11px; font-weight: 500;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    padding: 4px 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .chip svg { width: 11px; height: 11px; }
+  .chip.owned { }
+  .chip.rare { color: var(--accent); border-color: rgba(0,196,106,0.4); background: var(--accent-dim); }
+  .first-owner {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #06110b; background: var(--accent);
+    padding: 4px 9px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 10px var(--accent-dim);
+  }
+  .first-owner svg { width: 10px; height: 10px; }
+
+  /* capture-event card */
+  .event-card { padding: 18px; }
+  .event-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .event-avatar {
+    width: 34px; height: 34px; border-radius: 999px;
+    background: linear-gradient(135deg, #00C46A, #0a7a45);
+    display: grid; place-items: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; color: #06110b;
+  }
+  .event-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; }
+  .event-name span { color: var(--text-faint); font-weight: 400; font-family: 'Inter'; font-size: 12px; }
+  .event-headline { font-size: 15px; font-weight: 500; margin-bottom: 4px; line-height: 1.35; }
+  .event-headline b { color: var(--accent); }
+  .event-time { font-size: 12px; color: var(--text-faint); margin-bottom: 14px; }
+  .event-peel {
+    display: flex; gap: 6px; padding: 12px;
+    background: var(--bg-2); border-radius: 8px;
+    border: 1px solid var(--line-soft);
+  }
+  .event-peel svg { width: 40px; height: 40px; overflow: visible; flex-shrink: 0; }
+  .event-peel .more {
+    display: grid; place-items: center;
+    min-width: 40px; height: 40px; border-radius: 8px;
+    background: var(--surface-2);
+    font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-dim);
+  }
+
+  /* arrangement card (macbook lid) */
+  .arr-card { }
+  .arr-stage {
+    aspect-ratio: 4/3;
+    background: radial-gradient(120% 120% at 50% 40%, #202024 0%, #141416 100%);
+    display: grid; place-items: center;
+    padding: 22px;
+  }
+  .arr-stage svg { width: 100%; height: 100%; overflow: visible; }
+  .arr-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+  }
+  .arr-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; }
+  .arr-title span { display: block; font-family: 'Inter'; font-weight: 400; font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+  .like {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500; color: var(--text-dim);
+    border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .like:hover { color: #ff5b7f; border-color: rgba(255,91,127,0.4); }
+  .like svg { width: 13px; height: 13px; }
+
+  /* ---------- RAREST ROW ---------- */
+  .rare-strip {
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .rare-inner { padding: 34px 0; }
+  .rare-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .rare-row::-webkit-scrollbar { height: 6px; }
+  .rare-row::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; }
+  .rare-item {
+    flex: 0 0 auto;
+    width: 150px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-card);
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .rare-rank {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .rare-item svg { width: 70px; height: 70px; overflow: visible; margin: 0 auto 10px; display: block; }
+  .rare-item .rn { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; }
+  .rare-item .ro { font-size: 11px; color: var(--text-faint); margin-top: 3px; }
+
+  /* ---------- LEADERBOARD STRIP ---------- */
+  .board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-top: 22px;
+  }
+  .board-col {
+    background: var(--surface); border: 1px solid var(--line-soft);
+    border-radius: var(--radius-card); padding: 18px;
+  }
+  .board-col h4 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint);
+    margin-bottom: 14px;
+  }
+  .board-row { display: flex; align-items: center; gap: 11px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+  .board-row:last-child { border-bottom: 0; }
+  .board-rank {
+    width: 20px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; color: var(--text-faint);
+  }
+  .board-row.top .board-rank { color: var(--accent); }
+  .board-av { width: 26px; height: 26px; border-radius: 999px; background: linear-gradient(135deg,#3a3a42,#1f1f24); display: grid; place-items: center; font-family:'Space Grotesk'; font-size:10px; font-weight:600; color: var(--text-dim); flex-shrink:0; }
+  .board-nm { font-size: 13px; font-weight: 500; flex: 1; }
+  .board-val { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: var(--text-dim); }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    border-top: 1px solid var(--line-soft);
+    margin-top: 60px;
+    padding: 48px 0 40px;
+  }
+  .foot-grid { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+  .foot-brand { max-width: 280px; }
+  .foot-brand p { font-size: 13px; color: var(--text-dim); margin-top: 12px; line-height: 1.6; }
+  .foot-cols { display: flex; gap: 56px; flex-wrap: wrap; }
+  .foot-col h5 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 14px;
+  }
+  .foot-col a { display: block; font-size: 13px; color: var(--text-dim); padding: 5px 0; transition: color 0.16s; }
+  .foot-col a:hover { color: var(--text); }
+  .foot-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line-soft);
+    font-size: 12px; color: var(--text-faint); flex-wrap: wrap; gap: 12px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 1080px) { .masonry { column-count: 3; } }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 56px 0; }
+    .phone-stage { min-height: 480px; order: 2; }
+    h1 { font-size: 52px; }
+    .board { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .masonry { column-count: 2; }
+    .nav-links { display: none; }
+    .wrap { padding: 0 20px; }
+    .nav-inner { padding: 0 20px; }
+    h1 { font-size: 42px; }
+  }
+  @media (max-width: 460px) {
+    .masonry { column-count: 1; }
+    h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="nav-inner">
+    <div class="wordmark"><span class="dot"></span>lidcheck</div>
+    <div class="nav-links">
+      <a class="pill-link active" href="#feed">Feed</a>
+      <a class="pill-link" href="#catalog">Catalog</a>
+      <a class="pill-link" href="#leaderboard">Leaderboard</a>
+    </div>
+    <div class="nav-right">
+      <a class="cta" href="#">Scan your lid</a>
+      <div class="avatar">GK</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="pulse"></span>Point. Peel. Collect.</span>
+      <h1>Your laptop lid,<br />now a <span class="glow">living</span> collection.</h1>
+      <p class="subline">Photograph a sticker and lidcheck die-cuts it clean — glare gone, white halo edge on. Scan your whole lid once and your virtual twin builds itself.</p>
+      <div class="hero-actions">
+        <a class="cta-lg" href="#">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06110b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan your lid
+        </a>
+        <div class="hero-note"><b>2,140</b> lids scanned this week</div>
+      </div>
+    </div>
+
+    <div class="phone-stage">
+      <!-- floating peeled sticker, the single -6deg wink -->
+      <div class="peel-sticker">
+        <!-- HOLOGRAPHIC FOIL STAR -->
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff7ac6"/>
+              <stop offset="25%" stop-color="#ffd36e"/>
+              <stop offset="50%" stop-color="#7affb0"/>
+              <stop offset="75%" stop-color="#6ec8ff"/>
+              <stop offset="100%" stop-color="#c78bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z"
+                fill="url(#foil)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="vf-scene">
+            <div class="vf-desk"></div>
+            <div class="vf-laptop"></div>
+          </div>
+          <!-- traced sticker on the lid -->
+          <div class="vf-target">
+            <svg viewBox="0 0 100 100">
+              <!-- flame sitting there, being traced -->
+              <path class="trace" d="M50 8 C64 26 78 34 72 58 C68 78 56 90 50 90 C44 90 30 80 28 60 C26 44 40 40 40 26 C46 34 52 40 50 8 Z"/>
+            </svg>
+          </div>
+          <div class="vf-brackets"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+          <div class="spotted-chip"><span class="dot"></span>1 sticker spotted</div>
+          <div class="shutter"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ FEED ============ -->
+<main class="wrap section" id="feed">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">The feed</div>
+      <div class="sec-sub">Fresh peels, new arrangements, and first owners across lidcheck.</div>
+    </div>
+    <div class="filters">
+      <button class="filter active">All</button>
+      <button class="filter">Stickers</button>
+      <button class="filter">Lids</button>
+      <button class="filter">Following</button>
+    </div>
+  </div>
+
+  <div class="masonry" id="masonry">
+    <!-- CARD 1 — sticker: lightning mascot -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds1" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds1)">
+            <circle cx="60" cy="60" r="48" fill="#ffd93b" stroke="#fff" stroke-width="8"/>
+            <path d="M64 24 L40 64 L56 64 L50 96 L82 52 L64 52 Z" fill="#3a2d00"/>
+            <circle cx="46" cy="52" r="6" fill="#3a2d00"/><circle cx="74" cy="52" r="6" fill="#3a2d00"/>
+            <circle cx="46" cy="50" r="2" fill="#fff"/><circle cx="74" cy="50" r="2" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Voltmoji</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>owned by 12</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 — capture event -->
+    <div class="card event-card">
+      <div class="event-top">
+        <div class="event-avatar">M</div>
+        <div>
+          <div class="event-name">Maya Ortiz <span>@maya</span></div>
+        </div>
+      </div>
+      <div class="event-headline">Peeled <b>7 stickers</b> off one lid.</div>
+      <div class="event-time">18 minutes ago · lid rebuilt</div>
+      <div class="event-peel">
+        <!-- mini SHIP IT ribbon -->
+        <svg viewBox="0 0 60 60"><rect x="8" y="20" width="44" height="20" rx="4" fill="#ff5b7f" stroke="#fff" stroke-width="5"/><path d="M8 20 L2 28 L8 30 Z M52 20 L58 28 L52 30 Z" fill="#c93a5a"/></svg>
+        <!-- mini flame -->
+        <svg viewBox="0 0 60 60"><path d="M30 6 C40 20 48 24 44 40 C41 54 34 58 30 58 C26 58 18 52 17 40 C16 30 24 28 24 18 C28 24 32 26 30 6 Z" fill="#ff7a2f" stroke="#fff" stroke-width="5"/></svg>
+        <!-- mini pixel heart -->
+        <svg viewBox="0 0 60 60"><path d="M30 50 L10 30 A11 11 0 0 1 30 16 A11 11 0 0 1 50 30 Z" fill="#ff4d6d" stroke="#fff" stroke-width="5"/></svg>
+        <div class="more">+4</div>
+      </div>
+    </div>
+
+    <!-- CARD 3 — sticker: happy database (FIRST OWNER) -->
+    <div class="card">
+      <div class="sticker-art">
+        <div class="first-owner"><svg viewBox="0 0 24 24" fill="none" stroke="#06110b" stroke-width="2.4"><path d="M12 2l3 7h7l-6 4 3 7-7-4-7 4 3-7-6-4h7z"/></svg>First owner</div>
+        <svg viewBox="0 0 120 120"><defs><filter id="ds3" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds3)">
+            <g stroke="#fff" stroke-width="7">
+              <ellipse cx="60" cy="34" rx="34" ry="14" fill="#5ac8fa"/>
+              <path d="M26 34 v20 a34 14 0 0 0 68 0 v-20" fill="#3aa8dd"/>
+              <path d="M26 54 v20 a34 14 0 0 0 68 0 v-20" fill="#2a95c9"/>
+            </g>
+            <ellipse cx="60" cy="34" rx="34" ry="14" fill="#5ac8fa"/>
+            <circle cx="50" cy="30" r="4" fill="#083245"/><circle cx="70" cy="30" r="4" fill="#083245"/>
+            <path d="M50 40 q10 8 20 0" fill="none" stroke="#083245" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Chonky DB</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 3</span>
+          <span class="chip rare">rare</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 — sticker: rocket -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds4" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds4)" stroke="#fff" stroke-width="7" stroke-linejoin="round">
+            <path d="M60 12 C78 30 82 54 78 78 L42 78 C38 54 42 30 60 12 Z" fill="#eef1f6"/>
+            <path d="M42 66 L26 84 L42 80 Z" fill="#ff5b7f"/>
+            <path d="M78 66 L94 84 L78 80 Z" fill="#ff5b7f"/>
+            <path d="M50 92 q10 16 20 0 q-10 6 -20 0Z" fill="#ffb020" stroke="none"/>
+          </g>
+          <circle cx="60" cy="44" r="9" fill="#5ac8fa" stroke="#fff" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Liftoff</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 28</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5 — arrangement (macbook lid) -->
+    <div class="card arr-card">
+      <div class="arr-stage">
+        <svg viewBox="0 0 300 220">
+          <defs>
+            <linearGradient id="lidg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5b5d64"/>
+              <stop offset="45%" stop-color="#46484e"/>
+              <stop offset="100%" stop-color="#36383d"/>
+            </linearGradient>
+            <linearGradient id="lidedge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+              <stop offset="8%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+          </defs>
+          <!-- lid -->
+          <rect x="30" y="20" width="240" height="176" rx="18" fill="url(#lidg)"/>
+          <rect x="30" y="20" width="240" height="176" rx="18" fill="url(#lidedge)"/>
+          <rect x="30.5" y="20.5" width="239" height="175" rx="17.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <!-- generic leaf logo cutout -->
+          <g transform="translate(150 108)" opacity="0.5">
+            <path d="M0 -13 C9 -9 9 9 0 13 C-9 9 -9 -9 0 -13 Z" fill="#2b2d31"/>
+            <path d="M0 -13 C9 -9 9 9 0 13" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          </g>
+          <!-- scattered stickers -->
+          <g transform="translate(78 62) rotate(-12)">
+            <circle cx="0" cy="0" r="20" fill="#ffd93b" stroke="#fff" stroke-width="4"/>
+            <path d="M2 -12 L-8 4 L0 4 L-3 16 L11 -2 L2 -2 Z" fill="#3a2d00"/>
+          </g>
+          <g transform="translate(210 58) rotate(9)">
+            <rect x="-22" y="-10" width="44" height="20" rx="4" fill="#ff5b7f" stroke="#fff" stroke-width="4"/>
+            <text x="0" y="5" font-family="Space Grotesk" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">SHIP</text>
+          </g>
+          <g transform="translate(96 150) rotate(6)">
+            <path d="M0 -20 C13 -6 17 -2 13 12 C10 22 4 24 0 24 C-4 24 -10 20 -11 10 C-12 2 -4 0 -4 -8 C-1 -3 2 -3 0 -20 Z" fill="#ff7a2f" stroke="#fff" stroke-width="4"/>
+          </g>
+          <g transform="translate(200 148) rotate(-8)">
+            <path d="M0 16 L-14 2 A8 8 0 0 1 0 -6 A8 8 0 0 1 14 2 Z" fill="#ff4d6d" stroke="#fff" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="arr-footer">
+        <div class="arr-title">Dev rig, spring '26<span>arranged by @leo</span></div>
+        <div class="like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2 5 5.3 5c2 0 3.4 1.2 4.7 2.7C11.3 6.2 12.7 5 14.7 5 18 5 19.6 8.4 22 11.7 19.5 16.4 12 21 12 21z"/></svg>214</div>
+      </div>
+    </div>
+
+    <!-- CARD 6 — sticker: works on my machine oval -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds6" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds6)">
+            <ellipse cx="60" cy="60" rx="52" ry="34" fill="#7c5cff" stroke="#fff" stroke-width="8"/>
+            <text x="60" y="55" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">WORKS ON</text>
+            <text x="60" y="73" font-family="Space Grotesk" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">MY MACHINE</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">WOMM</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 61</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 7 — sticker: terminal window with a face -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds7" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds7)" stroke="#fff" stroke-width="7" stroke-linejoin="round">
+            <rect x="18" y="26" width="84" height="68" rx="10" fill="#1e1e24"/>
+            <rect x="18" y="26" width="84" height="18" rx="9" fill="#33333b"/>
+          </g>
+          <circle cx="30" cy="35" r="3" fill="#ff5f57"/><circle cx="42" cy="35" r="3" fill="#ffbd2e"/><circle cx="54" cy="35" r="3" fill="#28c840"/>
+          <g fill="#00C46A"><rect x="30" y="58" width="6" height="6" rx="1"/><rect x="30" y="72" width="6" height="6" rx="1"/></g>
+          <circle cx="54" cy="66" r="4" fill="#00C46A"/><circle cx="72" cy="66" r="4" fill="#00C46A"/>
+          <path d="M52 80 q10 8 20 0" fill="none" stroke="#00C46A" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Prompt Pal</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 17</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 8 — sticker: octopus with headphones (hexagon) -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds8" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds8)">
+            <path d="M60 8 L104 33 V83 L60 108 L16 83 V33 Z" fill="#2b2f5e" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+            <!-- octopus -->
+            <circle cx="60" cy="52" r="20" fill="#c86bff"/>
+            <path d="M42 62 q-6 14 -12 16 M50 68 q-4 14 -8 18 M60 70 q0 14 0 20 M70 68 q4 14 8 18 M78 62 q6 14 12 16"
+                  fill="none" stroke="#c86bff" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="53" cy="50" r="4" fill="#1a1030"/><circle cx="67" cy="50" r="4" fill="#1a1030"/>
+            <!-- headphones -->
+            <path d="M38 48 a22 22 0 0 1 44 0" fill="none" stroke="#ffd93b" stroke-width="6" stroke-linecap="round"/>
+            <rect x="34" y="46" width="9" height="16" rx="3" fill="#ffd93b"/>
+            <rect x="77" y="46" width="9" height="16" rx="3" fill="#ffd93b"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">DJ Octo</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 9</span>
+          <span class="chip rare">rare</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 9 — sticker: SHIP IT ribbon (die-cut blob) -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds9" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds9)">
+            <path d="M16 44 L104 44 L94 60 L104 76 L16 76 L26 60 Z" fill="#00C46A" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+            <text x="60" y="66" font-family="Space Grotesk" font-size="20" font-weight="700" fill="#06110b" text-anchor="middle" letter-spacing="1">SHIP IT</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Ship It</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 88</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 10 — sticker: pixel heart -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds10" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds10)" shape-rendering="crispEdges">
+            <path d="M30 40 h12 v-12 h12 v12 h12 v-12 h12 v12 h12 v24 h-12 v12 h-12 v12 h-12 v-12 h-12 v-12 h-12 z"
+                  fill="#ff4d6d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="42" y="40" width="12" height="10" fill="#ff8fa6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">8-Bit Heart</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 44</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 11 — sticker: flame -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs><filter id="ds11" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+          <g filter="url(#ds11)" stroke="#fff" stroke-width="7" stroke-linejoin="round">
+            <path d="M60 14 C82 40 92 52 84 80 C78 100 68 108 60 108 C52 108 38 98 36 78 C34 60 50 56 48 38 C56 48 64 52 60 14 Z" fill="#ff7a2f"/>
+            <path d="M60 46 C70 60 74 68 70 82 C67 94 63 98 60 98 C57 98 51 92 50 82 C49 72 57 70 56 60 C60 66 62 68 60 46 Z" fill="#ffd93b"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Hotfix</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 33</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 12 — sticker: holographic star -->
+    <div class="card">
+      <div class="sticker-art">
+        <svg viewBox="0 0 120 120"><defs>
+          <filter id="ds12" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter>
+          <linearGradient id="foil2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff7ac6"/><stop offset="30%" stop-color="#ffd36e"/>
+            <stop offset="55%" stop-color="#7affb0"/><stop offset="80%" stop-color="#6ec8ff"/><stop offset="100%" stop-color="#c78bff"/>
+          </linearGradient></defs>
+          <g filter="url(#ds12)">
+            <path d="M60 12 L72 46 L108 46 L79 68 L90 104 L60 82 L30 104 L41 68 L12 46 L48 46 Z"
+                  fill="url(#foil2)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Foil Star</div>
+        <div class="card-meta">
+          <span class="chip owned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>owned by 2</span>
+          <span class="chip rare">rarest</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ RAREST THIS WEEK ============ -->
+<section class="rare-strip" id="catalog">
+  <div class="wrap rare-inner">
+    <div class="sec-head" style="margin-bottom:20px">
+      <div>
+        <div class="sec-title">Rarest this week</div>
+        <div class="sec-sub">Canonical catalog entries with the fewest owners.</div>
+      </div>
+      <a class="filter" href="#" style="text-transform:none;letter-spacing:0">Browse full catalog →</a>
+    </div>
+    <div class="rare-row">
+      <div class="rare-item">
+        <div class="rare-rank">#1 · 2 owners</div>
+        <svg viewBox="0 0 100 100"><defs><linearGradient id="rf1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff7ac6"/><stop offset="50%" stop-color="#7affb0"/><stop offset="100%" stop-color="#6ec8ff"/></linearGradient></defs><path d="M50 8 L60 38 L92 38 L66 58 L76 90 L50 70 L24 90 L34 58 L8 38 L40 38 Z" fill="url(#rf1)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>
+        <div class="rn">Foil Star</div><div class="ro">first: @dana</div>
+      </div>
+      <div class="rare-item">
+        <div class="rare-rank">#2 · 3 owners</div>
+        <svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="6"><ellipse cx="50" cy="28" rx="28" ry="12" fill="#5ac8fa"/><path d="M22 28 v18 a28 12 0 0 0 56 0 v-18" fill="#3aa8dd"/></g><ellipse cx="50" cy="28" rx="28" ry="12" fill="#5ac8fa"/><circle cx="42" cy="26" r="3.5" fill="#083245"/><circle cx="58" cy="26" r="3.5" fill="#083245"/></svg>
+        <div class="rn">Chonky DB</div><div class="ro">first: @gk</div>
+      </div>
+      <div class="rare-item">
+        <div class="rare-rank">#3 · 9 owners</div>
+        <svg viewBox="0 0 100 100"><path d="M50 8 L86 28 V70 L50 90 L14 70 V28 Z" fill="#2b2f5e" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="44" r="16" fill="#c86bff"/><path d="M32 40 a18 18 0 0 1 36 0" fill="none" stroke="#ffd93b" stroke-width="5"/></svg>
+        <div class="rn">DJ Octo</div><div class="ro">first: @rae</div>
+      </div>
+      <div class="rare-item">
+        <div class="rare-rank">#4 · 12 owners</div>
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd93b" stroke="#fff" stroke-width="7"/><path d="M54 18 L34 54 L48 54 L42 82 L70 44 L54 44 Z" fill="#3a2d00"/></svg>
+        <div class="rn">Voltmoji</div><div class="ro">first: @maya</div>
+      </div>
+      <div class="rare-item">
+        <div class="rare-rank">#5 · 17 owners</div>
+        <svg viewBox="0 0 100 100"><rect x="14" y="22" width="72" height="58" rx="9" fill="#1e1e24" stroke="#fff" stroke-width="6"/><rect x="14" y="22" width="72" height="15" rx="8" fill="#33333b"/><circle cx="45" cy="56" r="4" fill="#00C46A"/><circle cx="61" cy="56" r="4" fill="#00C46A"/></svg>
+        <div class="rn">Prompt Pal</div><div class="ro">first: @sol</div>
+      </div>
+      <div class="rare-item">
+        <div class="rare-rank">#6 · 28 owners</div>
+        <svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="6" stroke-linejoin="round"><path d="M50 12 C66 28 69 48 66 68 L34 68 C31 48 34 28 50 12 Z" fill="#eef1f6"/><path d="M34 58 L20 74 L34 70 Z M66 58 L80 74 L66 70 Z" fill="#ff5b7f"/></g><circle cx="50" cy="40" r="8" fill="#5ac8fa" stroke="#fff" stroke-width="3"/></svg>
+        <div class="rn">Liftoff</div><div class="ro">first: @ken</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEADERBOARD ============ -->
+<section class="wrap section" id="leaderboard">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Leaderboard</div>
+      <div class="sec-sub">Who's building the deepest libraries this month.</div>
+    </div>
+  </div>
+  <div class="board">
+    <div class="board-col">
+      <h4>Most stickers owned</h4>
+      <div class="board-row top"><span class="board-rank">1</span><span class="board-av">M</span><span class="board-nm">@maya</span><span class="board-val">312</span></div>
+      <div class="board-row"><span class="board-rank">2</span><span class="board-av">L</span><span class="board-nm">@leo</span><span class="board-val">287</span></div>
+      <div class="board-row"><span class="board-rank">3</span><span class="board-av">R</span><span class="board-nm">@rae</span><span class="board-val">241</span></div>
+      <div class="board-row"><span class="board-rank">4</span><span class="board-av">S</span><span class="board-nm">@sol</span><span class="board-val">198</span></div>
+    </div>
+    <div class="board-col">
+      <h4>Most first-owner badges</h4>
+      <div class="board-row top"><span class="board-rank">1</span><span class="board-av">D</span><span class="board-nm">@dana</span><span class="board-val">41</span></div>
+      <div class="board-row"><span class="board-rank">2</span><span class="board-av">G</span><span class="board-nm">@gk</span><span class="board-val">33</span></div>
+      <div class="board-row"><span class="board-rank">3</span><span class="board-av">K</span><span class="board-nm">@ken</span><span class="board-val">29</span></div>
+      <div class="board-row"><span class="board-rank">4</span><span class="board-av">M</span><span class="board-nm">@maya</span><span class="board-val">24</span></div>
+    </div>
+    <div class="board-col">
+      <h4>Most-liked lids</h4>
+      <div class="board-row top"><span class="board-rank">1</span><span class="board-av">L</span><span class="board-nm">Dev rig, spring '26</span><span class="board-val">214</span></div>
+      <div class="board-row"><span class="board-rank">2</span><span class="board-av">R</span><span class="board-nm">The daily driver</span><span class="board-val">176</span></div>
+      <div class="board-row"><span class="board-rank">3</span><span class="board-av">S</span><span class="board-nm">Conference haul</span><span class="board-val">140</span></div>
+      <div class="board-row"><span class="board-rank">4</span><span class="board-av">D</span><span class="board-nm">Terminal green</span><span class="board-val">118</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="wordmark"><span class="dot"></span>lidcheck</div>
+        <p>Photograph your stickers, keep them forever, and show off the lid you've been building since your first hackathon.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Product</h5>
+          <a href="#">Scan your lid</a>
+          <a href="#">The feed</a>
+          <a href="#">Catalog</a>
+          <a href="#">Leaderboard</a>
+        </div>
+        <div class="foot-col">
+          <h5>Company</h5>
+          <a href="#">About</a>
+          <a href="#">Changelog</a>
+          <a href="#">Careers</a>
+          <a href="#">Contact</a>
+        </div>
+        <div class="foot-col">
+          <h5>Legal</h5>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Trademark policy</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 lidcheck. Stickers stay yours.</span>
+      <span>Made for people who never say no to a free sticker.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // pill nav highlight on scroll
+  const sections = ['feed','catalog','leaderboard'].map(id => document.getElementById(id));
+  const links = document.querySelectorAll('.nav-links .pill-link');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => s && io.observe(s));
+
+  // feed filter buttons
+  document.querySelectorAll('.filters .filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filters .filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // like toggle
+  document.querySelectorAll('.like').forEach(l => {
+    let liked = false;
+    l.addEventListener('click', () => {
+      const n = parseInt(l.textContent.trim().replace(/[^0-9]/g,''), 10);
+      liked = !liked;
+      l.style.color = liked ? '#ff5b7f' : '';
+      l.style.borderColor = liked ? 'rgba(255,91,127,0.5)' : '';
+      l.lastChild.textContent = liked ? (n + 1) : (n - 1);
+    });
+  });
+</script>
+</body>
+</html>

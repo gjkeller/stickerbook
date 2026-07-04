@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lidshow — your laptop, collected</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* palette drawn from the scene: warm neutrals + deep forest accent */
+    --bg:#efe7dc;
+    --bg-2:#e7dccd;
+    --wood-1:#a9794c;
+    --wood-2:#8a5f38;
+    --wood-3:#6e4a2a;
+    --ink:#211c17;
+    --ink-soft:#4a4137;
+    --ink-mute:#8a7f70;
+    --paper:#fbf8f3;
+    --accent:#1f4534;      /* deep forest */
+    --accent-2:#2e6b4f;
+    --gold:#c69a4b;
+    --line:rgba(33,28,23,.10);
+    --glass:rgba(251,248,243,.62);
+    --glass-brd:rgba(255,255,255,.55);
+    --shadow:0 24px 60px -20px rgba(52,36,20,.45);
+    --radius:18px;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 78% -10%, #fff7ea 0%, rgba(255,247,234,0) 55%),
+      linear-gradient(180deg,#f4ede2 0%, #efe7dc 40%, #e9dfd0 100%);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1440px;margin:0 auto;padding:0 40px}
+  .label{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    font-weight:600;color:var(--ink-mute);
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* ---------------- NAV ---------------- */
+  nav{
+    position:sticky;top:0;z-index:60;
+    backdrop-filter:blur(18px) saturate(1.4);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);
+    background:rgba(247,241,232,.68);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:24px;height:62px;max-width:1440px;margin:0 auto;padding:0 40px}
+  .wordmark{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+  .wordmark .dot{width:20px;height:20px;border-radius:6px;
+    background:conic-gradient(from 210deg,#ff5f6d,#ffc371,#4be1a0,#5b9dff,#c86bff,#ff5f6d);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.18);}
+  .nav-links{display:flex;gap:6px;margin-left:8px}
+  .pill-link{
+    padding:7px 15px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-soft);
+    transition:background .18s,color .18s;
+  }
+  .pill-link:hover{background:rgba(31,69,52,.09);color:var(--accent)}
+  .pill-link.active{background:rgba(31,69,52,.12);color:var(--accent);font-weight:600}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .cta{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;
+    background:var(--accent);color:#f3efe6;
+    box-shadow:0 6px 16px -4px rgba(31,69,52,.55),inset 0 1px 0 rgba(255,255,255,.15);
+    transition:transform .16s,box-shadow .16s;
+  }
+  .cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px -6px rgba(31,69,52,.6)}
+  .cta svg{width:15px;height:15px}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,#d9b98f,#a9794c);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(0,0,0,.2);
+    display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;
+  }
+
+  /* ---------------- HERO ---------------- */
+  .hero{position:relative;padding:56px 0 24px}
+  .hero-grid{display:grid;grid-template-columns:0.82fr 1.18fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;
+    padding:6px 12px 6px 8px;border-radius:999px;background:var(--glass);
+    border:1px solid var(--glass-brd);backdrop-filter:blur(8px);font-size:12.5px;font-weight:500;color:var(--ink-soft)}
+  .eyebrow .tick{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:10px}
+  h1{font-size:clamp(38px,4.4vw,62px);line-height:1.02;letter-spacing:-.035em;font-weight:700;color:var(--ink)}
+  h1 em{font-style:normal;color:var(--accent);position:relative}
+  .subline{margin-top:20px;font-size:18px;line-height:1.55;color:var(--ink-soft);max-width:460px}
+  .hero-cta-row{margin-top:30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .cta-lg{padding:14px 26px;font-size:15.5px}
+  .cta-ghost{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--ink);padding:12px 4px}
+  .cta-ghost:hover{color:var(--accent)}
+  .hero-stats{margin-top:36px;display:flex;gap:34px}
+  .hero-stats .n{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .hero-stats .t{font-size:12.5px;color:var(--ink-mute)}
+
+  /* ---------------- DESK SCENE ---------------- */
+  .scene{
+    position:relative;border-radius:24px;overflow:hidden;
+    height:520px;
+    box-shadow:var(--shadow);
+    isolation:isolate;
+  }
+  .desk{position:absolute;inset:0}
+  .scene .float-panel{
+    position:absolute;z-index:20;
+    background:var(--glass);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+    border:1px solid var(--glass-brd);border-radius:14px;
+    box-shadow:0 12px 30px -12px rgba(40,26,12,.5);
+    padding:12px 14px;
+  }
+  .panel-scan{top:22px;left:22px;display:flex;align-items:center;gap:11px;max-width:250px}
+  .panel-scan .ic{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto}
+  .panel-scan .ic svg{width:20px;height:20px}
+  .panel-scan .h{font-weight:600;font-size:13.5px}
+  .panel-scan .s{font-size:11.5px;color:var(--ink-mute)}
+  .panel-detect{right:22px;top:26px;display:flex;flex-direction:column;gap:8px;width:184px}
+  .detect-row{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500}
+  .detect-row .swatch{width:22px;height:22px;border-radius:6px;flex:0 0 auto;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .detect-row .bar{flex:1;height:5px;border-radius:3px;background:rgba(33,28,23,.12);overflow:hidden}
+  .detect-row .bar i{display:block;height:100%;border-radius:3px;background:var(--accent-2);animation:fill 1.4s ease forwards}
+  @keyframes fill{from{width:0}}
+  .detect-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+  .detect-head b{font-size:13px}
+  .detect-head span{font-size:11px;color:var(--accent-2);font-weight:600}
+  .panel-caption{bottom:20px;left:22px;font-size:12.5px;color:var(--ink-soft);display:flex;align-items:center;gap:9px}
+  .panel-caption .lg{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f0b46b,#c6702e);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600}
+
+  /* ---------------- STICKERS shared look ---------------- */
+  .sticker{filter:drop-shadow(0 3px 4px rgba(30,18,6,.34))}
+  .foil-anim{animation:foilshift 4.2s linear infinite}
+  @keyframes foilshift{to{transform:translate(0,0)}} /* placeholder; real anim via gradient */
+
+  /* ---------------- SECTION HEAD ---------------- */
+  section{position:relative}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:70px 0 26px;gap:20px}
+  .sec-head h2{font-size:30px;letter-spacing:-.03em;font-weight:700}
+  .sec-head p{color:var(--ink-mute);font-size:14.5px;margin-top:6px}
+  .seg{display:flex;gap:4px;background:rgba(33,28,23,.06);border-radius:999px;padding:4px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--ink-soft);padding:7px 15px;border-radius:999px;cursor:pointer;transition:.16s}
+  .seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+  /* ---------------- FEED (masonry) ---------------- */
+  .masonry{columns:4;column-gap:22px}
+  @media(max-width:1200px){.masonry{columns:3}}
+  @media(max-width:820px){.masonry{columns:2}}
+  @media(max-width:520px){.masonry{columns:1}}
+  .card{
+    break-inside:avoid;margin-bottom:22px;background:var(--paper);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 2px 4px rgba(40,26,12,.05),0 14px 30px -20px rgba(40,26,12,.4);
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(40,26,12,.08),0 22px 44px -22px rgba(40,26,12,.5)}
+  .card-art{position:relative;background:
+    radial-gradient(120% 90% at 50% 0%,#fffdf9 0%,#f3ece0 100%);
+    display:grid;place-items:center;padding:26px}
+  .card-art.tall{padding:36px 26px}
+  .card-art svg{width:100%;height:auto;max-height:150px;transition:transform .3s ease}
+  .card:hover .card-art svg{transform:rotate(-2deg) scale(1.04)}
+  .card-body{padding:13px 15px 15px}
+  .card-body .nm{font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .card-meta{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--ink-soft);
+    background:rgba(33,28,23,.055);border-radius:999px;padding:4px 10px}
+  .chip svg{width:12px;height:12px;opacity:.7}
+  .chip.first{background:linear-gradient(135deg,#fff2cf,#f4d98a);color:#6b4e12;font-weight:700;box-shadow:inset 0 0 0 1px rgba(198,154,75,.5)}
+  .chip.like{cursor:pointer}
+  .chip.like:hover{color:#c8425b;background:rgba(200,66,91,.1)}
+  .avatstack{display:flex}
+  .avatstack span{width:20px;height:20px;border-radius:50%;margin-left:-6px;box-shadow:0 0 0 2px var(--paper);font-size:9px;color:#fff;display:grid;place-items:center;font-weight:600}
+  .avatstack span:first-child{margin-left:0}
+
+  /* capture-event card */
+  .card.event{background:linear-gradient(150deg,#1f4534,#2c5c44);color:#f1efe6;border-color:transparent}
+  .card.event .ev-top{display:flex;align-items:center;gap:11px;padding:16px 16px 6px}
+  .card.event .ev-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f0b46b,#c6702e);display:grid;place-items:center;font-weight:600;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .card.event .ev-h{font-weight:600;font-size:14px}
+  .card.event .ev-s{font-size:11.5px;color:rgba(241,239,230,.7)}
+  .ev-strip{display:flex;gap:8px;padding:12px 16px 16px;overflow:hidden}
+  .ev-strip svg{width:52px;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));flex:0 0 auto}
+  .ev-foot{padding:0 16px 15px;font-size:12.5px;color:rgba(241,239,230,.85);display:flex;align-items:center;gap:7px}
+
+  /* arrangement card (mini lid) */
+  .card.arr .card-body{padding-top:12px}
+
+  /* ---------------- RAREST ROW ---------------- */
+  .rare-wrap{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 26px;box-shadow:0 14px 34px -24px rgba(40,26,12,.4)}
+  .rare-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .rare-head .t{display:flex;align-items:center;gap:10px}
+  .rare-head .t b{font-size:18px;letter-spacing:-.02em}
+  .flame-badge{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,#ff8a3d,#e2431f);display:grid;place-items:center;box-shadow:0 4px 10px -3px rgba(226,67,31,.6)}
+  .rare-row{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  @media(max-width:900px){.rare-row{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.rare-row{grid-template-columns:repeat(2,1fr)}}
+  .rare-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:14px 8px;border-radius:14px;transition:background .16s}
+  .rare-item:hover{background:rgba(33,28,23,.04)}
+  .rare-item .rk{position:absolute}
+  .rare-item .box{position:relative;width:82px;height:82px;display:grid;place-items:center;background:radial-gradient(100% 100% at 50% 10%,#fffdf9,#f1e9dc);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+  .rare-item .rank{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+  .rare-item .box svg{width:56px;height:56px}
+  .rare-item .rn{font-weight:600;font-size:13.5px}
+  .rare-item .rc{font-size:11.5px;color:var(--ink-mute)}
+
+  /* ---------------- LEADERBOARD strip ---------------- */
+  .lb-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+  @media(max-width:820px){.lb-strip{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:460px){.lb-strip{grid-template-columns:1fr}}
+  .lb-card{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .lb-card .r{font-size:15px;font-weight:700;color:var(--accent);width:22px}
+  .lb-card .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:0 0 auto}
+  .lb-card .nm{font-weight:600;font-size:14px}
+  .lb-card .sub{font-size:11.5px;color:var(--ink-mute)}
+
+  /* ---------------- FOOTER ---------------- */
+  footer{margin-top:80px;border-top:1px solid var(--line);background:rgba(251,248,243,.5);backdrop-filter:blur(6px)}
+  .foot-in{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;padding:44px 0 24px}
+  .foot-col h4{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:12px;font-weight:600}
+  .foot-col a{display:block;font-size:14px;color:var(--ink-soft);padding:4px 0}
+  .foot-col a:hover{color:var(--accent)}
+  .foot-brand{max-width:280px}
+  .foot-brand p{font-size:13.5px;color:var(--ink-mute);margin-top:12px;line-height:1.6}
+  .foot-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 0 32px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-mute);flex-wrap:wrap;gap:12px}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    .scene{height:440px}
+    .nav-links{display:none}
+    .wrap{padding:0 22px}
+    .nav-in{padding:0 22px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <div class="nav-in">
+    <a class="wordmark" href="#"><span class="dot"></span>lidshow</a>
+    <div class="nav-links">
+      <a class="pill-link active" href="#feed">Feed</a>
+      <a class="pill-link" href="#catalog">Catalog</a>
+      <a class="pill-link" href="#leaderboard">Leaderboard</a>
+    </div>
+    <div class="nav-right">
+      <a class="cta" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Scan your lid
+      </a>
+      <div class="avatar">GK</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="tick">✓</span> Photograph it once. Keep it forever.</span>
+        <h1>Every sticker on your&nbsp;lid, <em>collected</em>.</h1>
+        <p class="subline">Point your phone at your laptop. Lidshow detects each sticker, peels it into a clean die-cut, and rebuilds your lid as a virtual twin you can show off.</p>
+        <div class="hero-cta-row">
+          <a class="cta cta-lg" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Scan your lid
+          </a>
+          <a class="cta-ghost" href="#feed">Browse the feed →</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="n">41,208</div><div class="t">stickers peeled</div></div>
+          <div><div class="n">6,914</div><div class="t">lids built</div></div>
+          <div><div class="n">1,102</div><div class="t">in the catalog</div></div>
+        </div>
+      </div>
+
+      <!-- DESK SCENE -->
+      <div class="scene" id="scene">
+        <svg class="desk" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- wood grain -->
+            <filter id="woodgrain" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="4" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+            <linearGradient id="deskgrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b4885a"/>
+              <stop offset="0.5" stop-color="#9a6c40"/>
+              <stop offset="1" stop-color="#7a5230"/>
+            </linearGradient>
+            <radialGradient id="window" cx="72%" cy="-10%" r="90%">
+              <stop offset="0" stop-color="#fff4df" stop-opacity="0.85"/>
+              <stop offset="45%" stop-color="#fff4df" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#fff4df" stop-opacity="0"/>
+            </radialGradient>
+            <!-- aluminum lid -->
+            <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4f5f7"/>
+              <stop offset="0.18" stop-color="#dfe2e6"/>
+              <stop offset="0.5" stop-color="#c9cdd3"/>
+              <stop offset="0.82" stop-color="#d7dade"/>
+              <stop offset="1" stop-color="#b9bec6"/>
+            </linearGradient>
+            <linearGradient id="aluEdge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#9aa0a8" stop-opacity=".2"/>
+            </linearGradient>
+            <radialGradient id="aluSheen" cx="30%" cy="14%" r="80%">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ao" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#2a1a0c" stop-opacity=".5"/>
+              <stop offset="70%" stop-color="#2a1a0c" stop-opacity=".2"/>
+              <stop offset="100%" stop-color="#2a1a0c" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="cup" cx="40%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#faf6ef"/>
+              <stop offset="1" stop-color="#e7ddcc"/>
+            </radialGradient>
+          </defs>
+
+          <!-- desk surface -->
+          <rect width="800" height="520" fill="url(#deskgrad)"/>
+          <rect width="800" height="520" fill="#3a2712" filter="url(#woodgrain)" opacity="0.55"/>
+          <!-- soft window light wash -->
+          <rect width="800" height="520" fill="url(#window)"/>
+
+          <!-- coffee cup + its shadow (top-left, out of the way) -->
+          <ellipse cx="120" cy="452" rx="66" ry="20" fill="#2a1a0c" opacity="0.28"/>
+          <ellipse cx="112" cy="430" rx="46" ry="15" fill="#000" opacity="0.12"/>
+          <path d="M70 400 q0 42 42 44 q42 -2 42 -44 z" fill="url(#cup)"/>
+          <ellipse cx="112" cy="400" rx="42" ry="13" fill="#efe6d6"/>
+          <ellipse cx="112" cy="400" rx="42" ry="13" fill="none" stroke="#cbbfa6" stroke-width="2"/>
+          <ellipse cx="112" cy="401" rx="33" ry="9" fill="#4b3524"/>
+          <ellipse cx="112" cy="400" rx="33" ry="9" fill="#5a3f28"/>
+          <path d="M152 408 q30 2 30 22 q0 18 -28 20" fill="none" stroke="#e7ddcc" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- MacBook lid: ambient occlusion shadow -->
+          <ellipse cx="440" cy="470" rx="300" ry="60" fill="url(#ao)"/>
+          <!-- lid body (slight perspective trapezoid) -->
+          <g>
+            <path d="M196 92 L688 92 Q706 92 706 110 L718 452 Q718 470 700 470 L184 470 Q166 470 166 452 L178 110 Q178 92 196 92 Z" fill="url(#alu)"/>
+            <!-- bevel edge highlight -->
+            <path d="M196 92 L688 92 Q706 92 706 110 L718 452 Q718 470 700 470 L184 470 Q166 470 166 452 L178 110 Q178 92 196 92 Z" fill="none" stroke="url(#aluEdge)" stroke-width="3"/>
+            <!-- top sheen -->
+            <path d="M196 92 L688 92 Q706 92 706 110 L718 452 Q718 470 700 470 L184 470 Q166 470 166 452 L178 110 Q178 92 196 92 Z" fill="url(#aluSheen)"/>
+            <!-- notch/camera hint at hinge -->
+            <rect x="418" y="458" width="48" height="6" rx="3" fill="#a2a8b0" opacity=".6"/>
+          </g>
+        </svg>
+
+        <!-- Stickers arranged ON the lid (HTML absolute, so shadows + shimmer are easy) -->
+        <div id="lid-stickers" style="position:absolute;inset:0;z-index:10;pointer-events:none">
+          <!-- placed via inline styles referencing the lid area roughly x 20%-88%, y 18%-86% -->
+          <div class="sticker" style="position:absolute;left:26%;top:24%;width:86px;transform:rotate(-7deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z"/><path d="M76 108 l-22 24 l24 -6 z"/><path d="M124 108 l22 24 l-24 -6 z"/></g><path d="M88 130 h24 q-2 24 -12 34 q-10 -10 -12 -34z" fill="#ffb03a"/><path d="M94 130 h12 q-1 16 -6 24 q-5 -8 -6 -24z" fill="#ff6a2c"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="#e9edf2"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="none" stroke="#c4cbd4" stroke-width="3"/><path d="M76 108 l-22 24 l24 -6 z" fill="#ff5a4d"/><path d="M124 108 l22 24 l-24 -6 z" fill="#ff5a4d"/><circle cx="100" cy="82" r="16" fill="#5b9dff" stroke="#fff" stroke-width="4"/></svg></div>
+          <div class="sticker" style="position:absolute;left:47%;top:21%;width:96px;transform:rotate(4deg)"><svg width="100%" height="100%" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M20 44 h220 v52 h-220 z M0 52 l24 18 l-24 18 z M260 52 l-24 18 l24 18 z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M20 44 h220 v52 h-220 z" fill="#2e6b4f"/><path d="M20 96 l-14 22 h20 l8 -22 z" fill="#1f4534"/><path d="M240 96 l14 22 h-20 l-8 -22 z" fill="#1f4534"/><path d="M6 52 l18 18 l-18 18 z" fill="#3fb27f"/><path d="M254 52 l-18 18 l18 18 z" fill="#3fb27f"/><text x="130" y="80" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="34" fill="#fff" letter-spacing="1">SHIP IT</text></svg></div>
+          <div class="sticker" style="position:absolute;left:67%;top:27%;width:74px;transform:rotate(9deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 60 h20 v-20 h40 v20 h20 v20 h20 v40 h-20 v20 h-20 v20 h-40 v-20 h-20 v-20 h-20 v-40 h20 z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><g fill="#ff4d6d"><rect x="60" y="60" width="20" height="20"/><rect x="120" y="60" width="20" height="20"/><rect x="40" y="80" width="20" height="20"/><rect x="80" y="80" width="20" height="20"/><rect x="120" y="80" width="20" height="20"/><rect x="160" y="80" width="20" height="20"/><rect x="40" y="100" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="120" y="100" width="20" height="20"/><rect x="160" y="100" width="20" height="20"/><rect x="60" y="120" width="20" height="20"/><rect x="100" y="120" width="20" height="20"/><rect x="140" y="120" width="20" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="120" y="140" width="20" height="20"/><rect x="100" y="160" width="20" height="20"/></g></svg></div>
+          <div class="sticker" style="position:absolute;left:24%;top:47%;width:80px;transform:rotate(6deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="46" y="40" width="108" height="120" rx="54" ry="26" fill="#fff" stroke="#fff" stroke-width="16"/><path d="M46 60 v82 a54 26 0 0 0 108 0 v-82 z" fill="#5b9dff"/><ellipse cx="100" cy="60" rx="54" ry="26" fill="#8fc0ff"/><path d="M46 92 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><path d="M46 118 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><circle cx="84" cy="118" r="6" fill="#22345a"/><circle cx="116" cy="118" r="6" fill="#22345a"/><path d="M86 132 q14 12 28 0" stroke="#22345a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="sticker" style="position:absolute;left:45%;top:44%;width:92px;transform:rotate(-4deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="34" y="44" width="132" height="112" rx="16" fill="#fff" stroke="#fff" stroke-width="16"/><rect x="34" y="44" width="132" height="112" rx="16" fill="#232733"/><path d="M34 60 a16 16 0 0 1 16 -16 h100 a16 16 0 0 1 16 16 v10 h-132 z" fill="#3a4050"/><circle cx="50" cy="57" r="5" fill="#ff5f57"/><circle cx="68" cy="57" r="5" fill="#febc2e"/><circle cx="86" cy="57" r="5" fill="#28c840"/><path d="M56 96 l16 14 l-16 14" fill="none" stroke="#3fb27f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="120" width="34" height="7" rx="3.5" fill="#3fb27f"/><circle cx="128" cy="98" r="5" fill="#fff"/><circle cx="150" cy="98" r="5" fill="#fff"/></svg></div>
+          <div class="sticker foil-wrap" style="position:absolute;left:66%;top:47%;width:82px;transform:rotate(-9deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="url(#foil)"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><circle cx="88" cy="86" r="4" fill="#fff" opacity=".9"/></svg></div>
+          <div class="sticker" style="position:absolute;left:30%;top:66%;width:78px;transform:rotate(-3deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#ff6a2c"/><path d="M104 84 q18 18 18 34 a22 22 0 0 1 -44 0 q0 -12 12 -22 q0 10 6 12 q-4 -16 8 -24 z" fill="#ffd23f"/></svg></div>
+          <div class="sticker" style="position:absolute;left:52%;top:64%;width:98px;transform:rotate(7deg)"><svg width="100%" height="100%" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><ellipse cx="130" cy="75" rx="116" ry="58" fill="#fff" stroke="#fff" stroke-width="18"/><ellipse cx="130" cy="75" rx="116" ry="58" fill="#f4ede2"/><ellipse cx="130" cy="75" rx="116" ry="58" fill="none" stroke="#1f4534" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><text x="130" y="66" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="26" fill="#1f4534">WORKS ON</text><text x="130" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="26" fill="#1f4534">MY MACHINE</text></svg></div>
+          <div class="sticker" style="position:absolute;left:72%;top:64%;width:72px;transform:rotate(-6deg)"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="14"/><circle cx="100" cy="100" r="72" fill="#ffd23f"/><circle cx="82" cy="90" r="7" fill="#2b2b2b"/><circle cx="118" cy="90" r="7" fill="#2b2b2b"/><path d="M82 116 q18 16 36 0" stroke="#2b2b2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="106" r="6" fill="#ff9db0" opacity=".7"/><circle cx="130" cy="106" r="6" fill="#ff9db0" opacity=".7"/><path d="M108 44 L86 96 L104 96 L92 148 L124 90 L104 90 Z" fill="#ff8a1e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
+        </div>
+
+        <!-- floating frosted UI -->
+        <div class="float-panel panel-scan">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/><circle cx="8" cy="13.5" r="1.5" fill="#fff" stroke="none"/></svg></div>
+          <div><div class="h">Your virtual twin</div><div class="s">9 stickers · rebuilt from 1 photo</div></div>
+        </div>
+
+        <div class="float-panel panel-detect">
+          <div class="detect-head"><b>Detecting…</b><span>9 found</span></div>
+          <div class="detect-row"><span class="swatch" style="background:#ff5a4d"></span><div class="bar"><i style="width:100%;animation-delay:0s"></i></div></div>
+          <div class="detect-row"><span class="swatch" style="background:#3fb27f"></span><div class="bar"><i style="width:92%;animation-delay:.15s"></i></div></div>
+          <div class="detect-row"><span class="swatch" style="background:#5b9dff"></span><div class="bar"><i style="width:84%;animation-delay:.3s"></i></div></div>
+          <div class="detect-row"><span class="swatch" style="background:linear-gradient(90deg,#ff5f6d,#ffc371,#4be1a0,#5b9dff,#c86bff)"></span><div class="bar"><i style="width:76%;animation-delay:.45s"></i></div></div>
+        </div>
+
+        <div class="float-panel panel-caption">
+          <span class="lg">M</span> @maya’s 14″ · scanned 2 min ago
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FEED ================= -->
+<main class="wrap">
+  <section id="feed">
+    <div class="sec-head">
+      <div>
+        <span class="label">Live feed</span>
+        <h2>Fresh off the lid</h2>
+        <p>New peels, arrangements, and first-owner claims from the community.</p>
+      </div>
+      <div class="seg">
+        <button class="on">All</button>
+        <button>Stickers</button>
+        <button>Arrangements</button>
+      </div>
+    </div>
+
+    <div class="masonry" id="masonry">
+      <!-- cards injected below (mix of types) -->
+      <div class="card">
+        <div class="card-art tall"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><circle cx="100" cy="100" r="72" fill="none" stroke="#fff" stroke-width="14"/><circle cx="100" cy="100" r="72" fill="#ffd23f"/><circle cx="82" cy="90" r="7" fill="#2b2b2b"/><circle cx="118" cy="90" r="7" fill="#2b2b2b"/><path d="M82 116 q18 16 36 0" stroke="#2b2b2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="106" r="6" fill="#ff9db0" opacity=".7"/><circle cx="130" cy="106" r="6" fill="#ff9db0" opacity=".7"/><path d="M108 44 L86 96 L104 96 L92 148 L124 90 L104 90 Z" fill="#ff8a1e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
+        <div class="card-body">
+          <div class="nm">Voltmascot</div>
+          <div class="card-meta">
+            <span class="chip"><span class="avatstack"><span style="background:#e2431f">A</span><span style="background:#3fb27f">J</span><span style="background:#5b9dff">R</span></span> owned by 128</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M20 44 h220 v52 h-220 z M0 52 l24 18 l-24 18 z M260 52 l-24 18 l24 18 z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M20 44 h220 v52 h-220 z" fill="#2e6b4f"/><path d="M20 96 l-14 22 h20 l8 -22 z" fill="#1f4534"/><path d="M240 96 l14 22 h-20 l-8 -22 z" fill="#1f4534"/><path d="M6 52 l18 18 l-18 18 z" fill="#3fb27f"/><path d="M254 52 l-18 18 l18 18 z" fill="#3fb27f"/><text x="130" y="80" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="34" fill="#fff" letter-spacing="1">SHIP IT</text></svg></div>
+        <div class="card-body">
+          <div class="nm">SHIP IT ribbon</div>
+          <div class="card-meta">
+            <span class="chip first">★ First owner · you</span>
+            <span class="chip">owned by 12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- capture event card -->
+      <div class="card event">
+        <div class="ev-top">
+          <div class="ev-av">M</div>
+          <div><div class="ev-h">@maya peeled 7 stickers</div><div class="ev-s">from a 14″ MacBook Pro · 2 min ago</div></div>
+        </div>
+        <div class="ev-strip">
+          <svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z"/><path d="M76 108 l-22 24 l24 -6 z"/><path d="M124 108 l22 24 l-24 -6 z"/></g><path d="M88 130 h24 q-2 24 -12 34 q-10 -10 -12 -34z" fill="#ffb03a"/><path d="M94 130 h12 q-1 16 -6 24 q-5 -8 -6 -24z" fill="#ff6a2c"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="#e9edf2"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="none" stroke="#c4cbd4" stroke-width="3"/><path d="M76 108 l-22 24 l24 -6 z" fill="#ff5a4d"/><path d="M124 108 l22 24 l-24 -6 z" fill="#ff5a4d"/><circle cx="100" cy="82" r="16" fill="#5b9dff" stroke="#fff" stroke-width="4"/></svg><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="46" y="40" width="108" height="120" rx="54" ry="26" fill="#fff" stroke="#fff" stroke-width="16"/><path d="M46 60 v82 a54 26 0 0 0 108 0 v-82 z" fill="#5b9dff"/><ellipse cx="100" cy="60" rx="54" ry="26" fill="#8fc0ff"/><path d="M46 92 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><path d="M46 118 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><circle cx="84" cy="118" r="6" fill="#22345a"/><circle cx="116" cy="118" r="6" fill="#22345a"/><path d="M86 132 q14 12 28 0" stroke="#22345a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#ff6a2c"/><path d="M104 84 q18 18 18 34 a22 22 0 0 1 -44 0 q0 -12 12 -22 q0 10 6 12 q-4 -16 8 -24 z" fill="#ffd23f"/></svg><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 60 h20 v-20 h40 v20 h20 v20 h20 v40 h-20 v20 h-20 v20 h-40 v-20 h-20 v-20 h-20 v-40 h20 z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><g fill="#ff4d6d"><rect x="60" y="60" width="20" height="20"/><rect x="120" y="60" width="20" height="20"/><rect x="40" y="80" width="20" height="20"/><rect x="80" y="80" width="20" height="20"/><rect x="120" y="80" width="20" height="20"/><rect x="160" y="80" width="20" height="20"/><rect x="40" y="100" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="120" y="100" width="20" height="20"/><rect x="160" y="100" width="20" height="20"/><rect x="60" y="120" width="20" height="20"/><rect x="100" y="120" width="20" height="20"/><rect x="140" y="120" width="20" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="120" y="140" width="20" height="20"/><rect x="100" y="160" width="20" height="20"/></g></svg><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="34" y="44" width="132" height="112" rx="16" fill="#fff" stroke="#fff" stroke-width="16"/><rect x="34" y="44" width="132" height="112" rx="16" fill="#232733"/><path d="M34 60 a16 16 0 0 1 16 -16 h100 a16 16 0 0 1 16 16 v10 h-132 z" fill="#3a4050"/><circle cx="50" cy="57" r="5" fill="#ff5f57"/><circle cx="68" cy="57" r="5" fill="#febc2e"/><circle cx="86" cy="57" r="5" fill="#28c840"/><path d="M56 96 l16 14 l-16 14" fill="none" stroke="#3fb27f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="120" width="34" height="7" rx="3.5" fill="#3fb27f"/><circle cx="128" cy="98" r="5" fill="#fff"/><circle cx="150" cy="98" r="5" fill="#fff"/></svg>
+        </div>
+        <div class="ev-foot">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f1efe6" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Added 7 to the catalog · 1 was brand new
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="46" y="40" width="108" height="120" rx="54" ry="26" fill="#fff" stroke="#fff" stroke-width="16"/><path d="M46 60 v82 a54 26 0 0 0 108 0 v-82 z" fill="#5b9dff"/><ellipse cx="100" cy="60" rx="54" ry="26" fill="#8fc0ff"/><path d="M46 92 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><path d="M46 118 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><circle cx="84" cy="118" r="6" fill="#22345a"/><circle cx="116" cy="118" r="6" fill="#22345a"/><path d="M86 132 q14 12 28 0" stroke="#22345a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="card-body">
+          <div class="nm">Data, happily stored</div>
+          <div class="card-meta"><span class="chip">owned by 63</span></div>
+        </div>
+      </div>
+
+      <!-- arrangement card -->
+      <div class="card arr">
+        <div class="card-art tall" style="background:linear-gradient(160deg,#e9dfcd,#d8c8ac)">
+          <svg width="100%" height="120" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+<defs>
+<linearGradient id="mlAlu" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#c9cdd3"/><stop offset="1" stop-color="#b9bec6"/>
+</linearGradient>
+<radialGradient id="mlAo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2a1a0c" stop-opacity=".4"/><stop offset="100%" stop-color="#2a1a0c" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="110" cy="132" rx="92" ry="16" fill="url(#mlAo)"/>
+<rect x="30" y="18" width="160" height="112" rx="14" fill="url(#mlAlu)" stroke="#fff" stroke-width="1.5"/>
+<g transform="translate(52,40) scale(0.16)"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z"/><path d="M76 108 l-22 24 l24 -6 z"/><path d="M124 108 l22 24 l-24 -6 z"/></g><path d="M88 130 h24 q-2 24 -12 34 q-10 -10 -12 -34z" fill="#ffb03a"/><path d="M94 130 h12 q-1 16 -6 24 q-5 -8 -6 -24z" fill="#ff6a2c"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="#e9edf2"/><path d="M100 30 q34 28 34 74 l-10 26 h-48 l-10 -26 q0 -46 34 -74z" fill="none" stroke="#c4cbd4" stroke-width="3"/><path d="M76 108 l-22 24 l24 -6 z" fill="#ff5a4d"/><path d="M124 108 l22 24 l-24 -6 z" fill="#ff5a4d"/><circle cx="100" cy="82" r="16" fill="#5b9dff" stroke="#fff" stroke-width="4"/></svg></g>
+<g transform="translate(96,32) scale(0.18)"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 60 h20 v-20 h40 v20 h20 v20 h20 v40 h-20 v20 h-20 v20 h-40 v-20 h-20 v-20 h-20 v-40 h20 z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><g fill="#ff4d6d"><rect x="60" y="60" width="20" height="20"/><rect x="120" y="60" width="20" height="20"/><rect x="40" y="80" width="20" height="20"/><rect x="80" y="80" width="20" height="20"/><rect x="120" y="80" width="20" height="20"/><rect x="160" y="80" width="20" height="20"/><rect x="40" y="100" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="120" y="100" width="20" height="20"/><rect x="160" y="100" width="20" height="20"/><rect x="60" y="120" width="20" height="20"/><rect x="100" y="120" width="20" height="20"/><rect x="140" y="120" width="20" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="120" y="140" width="20" height="20"/><rect x="100" y="160" width="20" height="20"/></g></svg></g>
+<g transform="translate(132,44) scale(0.15)"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#ff6a2c"/><path d="M104 84 q18 18 18 34 a22 22 0 0 1 -44 0 q0 -12 12 -22 q0 10 6 12 q-4 -16 8 -24 z" fill="#ffd23f"/></svg></g>
+<g transform="translate(70,74) scale(0.17)"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="34" y="44" width="132" height="112" rx="16" fill="#fff" stroke="#fff" stroke-width="16"/><rect x="34" y="44" width="132" height="112" rx="16" fill="#232733"/><path d="M34 60 a16 16 0 0 1 16 -16 h100 a16 16 0 0 1 16 16 v10 h-132 z" fill="#3a4050"/><circle cx="50" cy="57" r="5" fill="#ff5f57"/><circle cx="68" cy="57" r="5" fill="#febc2e"/><circle cx="86" cy="57" r="5" fill="#28c840"/><path d="M56 96 l16 14 l-16 14" fill="none" stroke="#3fb27f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="120" width="34" height="7" rx="3.5" fill="#3fb27f"/><circle cx="128" cy="98" r="5" fill="#fff"/><circle cx="150" cy="98" r="5" fill="#fff"/></svg></g>
+<g transform="translate(116,72) scale(0.16)"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="46" y="40" width="108" height="120" rx="54" ry="26" fill="#fff" stroke="#fff" stroke-width="16"/><path d="M46 60 v82 a54 26 0 0 0 108 0 v-82 z" fill="#5b9dff"/><ellipse cx="100" cy="60" rx="54" ry="26" fill="#8fc0ff"/><path d="M46 92 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><path d="M46 118 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><circle cx="84" cy="118" r="6" fill="#22345a"/><circle cx="116" cy="118" r="6" fill="#22345a"/><path d="M86 132 q14 12 28 0" stroke="#22345a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></g>
+</svg>
+        </div>
+        <div class="card-body">
+          <div class="nm">@devon’s daily driver</div>
+          <div class="card-meta">
+            <span class="chip like" onclick="this.classList.toggle('liked');const n=this.querySelector('b');n.textContent=this.classList.contains('liked')?'249':'248';">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              <b>248</b>
+            </span>
+            <span class="chip">11 stickers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art tall foil-card"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="url(#foil)"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><circle cx="88" cy="86" r="4" fill="#fff" opacity=".9"/></svg></div>
+        <div class="card-body">
+          <div class="nm">Holo star <span style="color:var(--gold)">✦ foil</span></div>
+          <div class="card-meta">
+            <span class="chip first">★ First owner · @lin</span>
+            <span class="chip">owned by 5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="34" y="44" width="132" height="112" rx="16" fill="#fff" stroke="#fff" stroke-width="16"/><rect x="34" y="44" width="132" height="112" rx="16" fill="#232733"/><path d="M34 60 a16 16 0 0 1 16 -16 h100 a16 16 0 0 1 16 16 v10 h-132 z" fill="#3a4050"/><circle cx="50" cy="57" r="5" fill="#ff5f57"/><circle cx="68" cy="57" r="5" fill="#febc2e"/><circle cx="86" cy="57" r="5" fill="#28c840"/><path d="M56 96 l16 14 l-16 14" fill="none" stroke="#3fb27f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="120" width="34" height="7" rx="3.5" fill="#3fb27f"/><circle cx="128" cy="98" r="5" fill="#fff"/><circle cx="150" cy="98" r="5" fill="#fff"/></svg></div>
+        <div class="card-body">
+          <div class="nm">Terminal buddy</div>
+          <div class="card-meta"><span class="chip">owned by 94</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 84 a40 40 0 0 1 80 0 v20 q0 10 -6 14 q-8 6 -8 18 q0 8 -8 8 q-6 0 -8 -8 q-2 8 -10 8 q-8 0 -10 -8 q-2 8 -10 8 q-8 0 -8 -8 q0 -12 -8 -18 q-6 -4 -6 -14 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M60 84 a40 40 0 0 1 80 0 v20 q0 10 -6 14 q-8 6 -8 18 q0 8 -8 8 q-6 0 -8 -8 q-2 8 -10 8 q-8 0 -10 -8 q-2 8 -10 8 q-8 0 -8 -8 q0 -12 -8 -18 q-6 -4 -6 -14 z" fill="#c77bff"/><path d="M56 84 a44 44 0 0 1 88 0" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/><rect x="48" y="78" width="16" height="26" rx="7" fill="#2b2b2b"/><rect x="136" y="78" width="16" height="26" rx="7" fill="#2b2b2b"/><circle cx="86" cy="86" r="7" fill="#3a1f52"/><circle cx="114" cy="86" r="7" fill="#3a1f52"/><circle cx="88" cy="84" r="2.5" fill="#fff"/><circle cx="116" cy="84" r="2.5" fill="#fff"/><path d="M90 100 q10 8 20 0" stroke="#3a1f52" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="74" cy="96" r="6" fill="#ff9db0" opacity=".6"/><circle cx="126" cy="96" r="6" fill="#ff9db0" opacity=".6"/></svg></div>
+        <div class="card-body">
+          <div class="nm">DJ Octo</div>
+          <div class="card-meta"><span class="chip">owned by 41</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#ff6a2c"/><path d="M104 84 q18 18 18 34 a22 22 0 0 1 -44 0 q0 -12 12 -22 q0 10 6 12 q-4 -16 8 -24 z" fill="#ffd23f"/></svg></div>
+        <div class="card-body">
+          <div class="nm">Hotfix</div>
+          <div class="card-meta"><span class="chip">owned by 77</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art tall"><svg width="100%" height="100%" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><ellipse cx="130" cy="75" rx="116" ry="58" fill="#fff" stroke="#fff" stroke-width="18"/><ellipse cx="130" cy="75" rx="116" ry="58" fill="#f4ede2"/><ellipse cx="130" cy="75" rx="116" ry="58" fill="none" stroke="#1f4534" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><text x="130" y="66" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="26" fill="#1f4534">WORKS ON</text><text x="130" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="26" fill="#1f4534">MY MACHINE</text></svg></div>
+        <div class="card-body">
+          <div class="nm">Works on my machine</div>
+          <div class="card-meta"><span class="chip">owned by 210</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-art"><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 60 h20 v-20 h40 v20 h20 v20 h20 v40 h-20 v20 h-20 v20 h-40 v-20 h-20 v-20 h-20 v-40 h20 z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><g fill="#ff4d6d"><rect x="60" y="60" width="20" height="20"/><rect x="120" y="60" width="20" height="20"/><rect x="40" y="80" width="20" height="20"/><rect x="80" y="80" width="20" height="20"/><rect x="120" y="80" width="20" height="20"/><rect x="160" y="80" width="20" height="20"/><rect x="40" y="100" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="120" y="100" width="20" height="20"/><rect x="160" y="100" width="20" height="20"/><rect x="60" y="120" width="20" height="20"/><rect x="100" y="120" width="20" height="20"/><rect x="140" y="120" width="20" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="120" y="140" width="20" height="20"/><rect x="100" y="160" width="20" height="20"/></g></svg></div>
+        <div class="card-body">
+          <div class="nm">Pixel heart</div>
+          <div class="card-meta"><span class="chip">owned by 156</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RAREST THIS WEEK ================= -->
+  <section id="catalog">
+    <div class="sec-head">
+      <div>
+        <span class="label">Catalog · scarcity</span>
+        <h2>Rarest this week</h2>
+        <p>The hardest stickers to find on a lid right now.</p>
+      </div>
+    </div>
+    <div class="rare-wrap">
+      <div class="rare-head">
+        <div class="t"><div class="flame-badge"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 1-3s-2 1-2 4a6 6 0 0 0 12 0c0-6-6-11-6-11z"/></svg></div><b>Top 5 by scarcity</b></div>
+        <span class="label">Updated hourly</span>
+      </div>
+      <div class="rare-row">
+        <div class="rare-item"><div class="box"><span class="rank">1</span><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="url(#foil)"/><path d="M100 28 l20 46 l50 5 l-38 34 l11 50 l-43 -26 l-43 26 l11 -50 l-38 -34 l50 -5 z" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><circle cx="88" cy="86" r="4" fill="#fff" opacity=".9"/></svg></div><div class="rn">Holo star</div><div class="rc">5 owners</div></div>
+        <div class="rare-item"><div class="box"><span class="rank">2</span><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M60 84 a40 40 0 0 1 80 0 v20 q0 10 -6 14 q-8 6 -8 18 q0 8 -8 8 q-6 0 -8 -8 q-2 8 -10 8 q-8 0 -10 -8 q-2 8 -10 8 q-8 0 -8 -8 q0 -12 -8 -18 q-6 -4 -6 -14 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M60 84 a40 40 0 0 1 80 0 v20 q0 10 -6 14 q-8 6 -8 18 q0 8 -8 8 q-6 0 -8 -8 q-2 8 -10 8 q-8 0 -10 -8 q-2 8 -10 8 q-8 0 -8 -8 q0 -12 -8 -18 q-6 -4 -6 -14 z" fill="#c77bff"/><path d="M56 84 a44 44 0 0 1 88 0" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/><rect x="48" y="78" width="16" height="26" rx="7" fill="#2b2b2b"/><rect x="136" y="78" width="16" height="26" rx="7" fill="#2b2b2b"/><circle cx="86" cy="86" r="7" fill="#3a1f52"/><circle cx="114" cy="86" r="7" fill="#3a1f52"/><circle cx="88" cy="84" r="2.5" fill="#fff"/><circle cx="116" cy="84" r="2.5" fill="#fff"/><path d="M90 100 q10 8 20 0" stroke="#3a1f52" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="74" cy="96" r="6" fill="#ff9db0" opacity=".6"/><circle cx="126" cy="96" r="6" fill="#ff9db0" opacity=".6"/></svg></div><div class="rn">DJ Octo</div><div class="rc">41 owners</div></div>
+        <div class="rare-item"><div class="box"><span class="rank">3</span><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="46" y="40" width="108" height="120" rx="54" ry="26" fill="#fff" stroke="#fff" stroke-width="16"/><path d="M46 60 v82 a54 26 0 0 0 108 0 v-82 z" fill="#5b9dff"/><ellipse cx="100" cy="60" rx="54" ry="26" fill="#8fc0ff"/><path d="M46 92 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><path d="M46 118 a54 26 0 0 0 108 0" fill="none" stroke="#3f74d6" stroke-width="4"/><circle cx="84" cy="118" r="6" fill="#22345a"/><circle cx="116" cy="118" r="6" fill="#22345a"/><path d="M86 132 q14 12 28 0" stroke="#22345a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div><div class="rn">Data cylinder</div><div class="rc">63 owners</div></div>
+        <div class="rare-item"><div class="box"><span class="rank">4</span><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M100 34 q34 34 34 70 a44 44 0 0 1 -88 0 q0 -22 18 -40 q-2 16 8 22 q-6 -30 28 -52 z" fill="#ff6a2c"/><path d="M104 84 q18 18 18 34 a22 22 0 0 1 -44 0 q0 -12 12 -22 q0 10 6 12 q-4 -16 8 -24 z" fill="#ffd23f"/></svg></div><div class="rn">Hotfix</div><div class="rc">77 owners</div></div>
+        <div class="rare-item"><div class="box"><span class="rank">5</span><svg width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 4px rgba(30,18,6,.34));overflow:visible"><defs>
+<filter id="ds" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1206" flood-opacity="0.32"/></filter>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff6ec7"/><stop offset="0.25" stop-color="#ffd36e"/>
+<stop offset="0.5" stop-color="#6effc0"/><stop offset="0.75" stop-color="#6ec7ff"/>
+<stop offset="1" stop-color="#c77bff"/>
+<animate attributeName="x1" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="1;2;1" dur="4s" repeatCount="indefinite"/>
+</linearGradient>
+</defs><rect x="34" y="44" width="132" height="112" rx="16" fill="#fff" stroke="#fff" stroke-width="16"/><rect x="34" y="44" width="132" height="112" rx="16" fill="#232733"/><path d="M34 60 a16 16 0 0 1 16 -16 h100 a16 16 0 0 1 16 16 v10 h-132 z" fill="#3a4050"/><circle cx="50" cy="57" r="5" fill="#ff5f57"/><circle cx="68" cy="57" r="5" fill="#febc2e"/><circle cx="86" cy="57" r="5" fill="#28c840"/><path d="M56 96 l16 14 l-16 14" fill="none" stroke="#3fb27f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="86" y="120" width="34" height="7" rx="3.5" fill="#3fb27f"/><circle cx="128" cy="98" r="5" fill="#fff"/><circle cx="150" cy="98" r="5" fill="#fff"/></svg></div><div class="rn">Terminal buddy</div><div class="rc">94 owners</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEADERBOARD ================= -->
+  <section id="leaderboard">
+    <div class="sec-head">
+      <div>
+        <span class="label">Community</span>
+        <h2>Top collectors</h2>
+        <p>Most stickers detected and verified on real lids.</p>
+      </div>
+    </div>
+    <div class="lb-strip">
+      <div class="lb-card"><div class="r">1</div><div class="av" style="background:linear-gradient(135deg,#f0b46b,#c6702e)">M</div><div><div class="nm">@maya</div><div class="sub">312 stickers · 4 lids</div></div></div>
+      <div class="lb-card"><div class="r">2</div><div class="av" style="background:linear-gradient(135deg,#7bb6ff,#3f6bd6)">D</div><div><div class="nm">@devon</div><div class="sub">287 stickers · 2 lids</div></div></div>
+      <div class="lb-card"><div class="r">3</div><div class="av" style="background:linear-gradient(135deg,#9be6b8,#2e6b4f)">L</div><div><div class="nm">@lin</div><div class="sub">241 stickers · 9 first owns</div></div></div>
+      <div class="lb-card"><div class="r">4</div><div class="av" style="background:linear-gradient(135deg,#d6a8ff,#8b3fd6)">R</div><div><div class="nm">@ravi</div><div class="sub">198 stickers · 3 lids</div></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="wordmark" href="#"><span class="dot"></span>lidshow</a>
+        <p>Photograph your laptop once. We detect every sticker, cut it die-clean, and rebuild your lid as a virtual twin worth showing off.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="#">Scan your lid</a>
+        <a href="#feed">Feed</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#leaderboard">Leaderboard</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Changelog</a>
+        <a href="#">Careers</a>
+        <a href="#">Press kit</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Trademark policy</a>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <span>© 2026 Lidshow Labs. Stickers belong to their makers.</span>
+      <span>Made on a very sticky MacBook.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // segmented control (visual only)
+  document.querySelectorAll('.seg button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+
+  // subtle parallax tilt on the desk scene
+  const scene=document.getElementById('scene');
+  const lid=document.getElementById('lid-stickers');
+  if(scene){
+    scene.addEventListener('mousemove',e=>{
+      const r=scene.getBoundingClientRect();
+      const px=(e.clientX-r.left)/r.width-0.5;
+      const py=(e.clientY-r.top)/r.height-0.5;
+      lid.style.transform=`translate(${px*-10}px,${py*-8}px)`;
+    });
+    scene.addEventListener('mouseleave',()=>{lid.style.transform='translate(0,0)'});
+  }
+</script>
+</body>
+</html>
